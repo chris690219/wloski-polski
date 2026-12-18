@@ -52,6 +52,12 @@ const CATEGORIES_RAW = [
     ['il riso', 'ryż', '🍚'], ['la carne', 'mięso', '🥩'], ['il caffè', 'kawa', '☕'], ['il tè', 'herbata', '🍵'],
     ['il latte', 'mleko', '🥛'], ["l'acqua", 'woda', '💧'], ['il vino', 'wino', '🍷'], ['la birra', 'piwo', '🍺'],
   ] },
+  { id: 'kuchnia', title: 'Kuchnia', icon: '🍳', color: '#a15c07', kind: 'emoji', items: [
+    ['la padella', 'patelnia', '🍳'], ['la pentola', 'garnek', '🍲'], ['il coltello', 'nóż', '🔪'], ['la forchetta', 'widelec', '🍴'],
+    ['il cucchiaio', 'łyżka', '🥄'], ['il piatto', 'talerz', '🍽️'], ['la ciotola', 'miska', '🥣'], ['il bicchiere', 'szklanka/kieliszek', '🥃'],
+    ['la tazza', 'filiżanka/kubek', '☕'], ['la teiera', 'czajniczek/dzbanek do herbaty', '🫖'], ['la bottiglia', 'butelka', '🍾'], ['il sale', 'sól', '🧂'],
+    ['la spugna', 'gąbka', '🧽'], ['il cestino', 'koszyk', '🧺'],
+  ] },
   { id: 'ubrania', title: 'Ubrania', icon: '👕', color: '#c11574', kind: 'emoji', items: [
     ['la maglietta', 'koszulka/t-shirt', '👕'], ['i pantaloni', 'spodnie', '👖'], ['il vestito', 'sukienka', '👗'],
     ['la camicia', 'koszula', '👔'], ['la giacca', 'kurtka/płaszcz', '🧥'], ['le scarpe', 'buty', '👞'],
@@ -64,6 +70,12 @@ const CATEGORIES_RAW = [
     ['il dente', 'ząb', '🦷'], ['la lingua', 'język', '👅'], ['la mano', 'dłoń/ręka', '✋'], ['il piede', 'stopa', '🦶'],
     ['la gamba', 'noga', '🦵'], ['il braccio', 'ręka/ramię', '💪'], ['il cuore', 'serce', '❤️'], ['il cervello', 'mózg', '🧠'],
   ] },
+  { id: 'uczucia', title: 'Uczucia', icon: '😊', color: '#ca8504', kind: 'emoji', items: [
+    ['felice', 'szczęśliwy/szczęśliwa', '😊'], ['triste', 'smutny/smutna', '😢'], ['arrabbiato/arrabbiata', 'zły/zła/rozzłoszczony/rozzłoszczona', '😠'],
+    ['stanco/stanca', 'zmęczony/zmęczona', '😴'], ['sorpreso/sorpresa', 'zaskoczony/zaskoczona', '😮'], ['spaventato/spaventata', 'przestraszony/przestraszona', '😱'],
+    ['innamorato/innamorata', 'zakochany/zakochana', '😍'], ['annoiato/annoiata', 'znudzony/znudzona', '🥱'], ['malato/malata', 'chory/chora', '🤒'],
+    ['preoccupato/preoccupata', 'zmartwiony/zmartwiona', '😟'], ['calmo/calma', 'spokojny/spokojna', '😌'], ['confuso/confusa', 'zdezorientowany/zdezorientowana/zmieszany', '😕'],
+  ] },
   { id: 'dom', title: 'Dom', icon: '🏠', color: '#b54708', kind: 'emoji', items: [
     ['la casa', 'dom', '🏠'], ['la porta', 'drzwi', '🚪'], ['la finestra', 'okno', '🪟'], ['il letto', 'łóżko', '🛏️'],
     ['la sedia', 'krzesło', '🪑'], ['il divano', 'kanapa/sofa', '🛋️'], ['la doccia', 'prysznic', '🚿'], ['la vasca da bagno', 'wanna', '🛁'],
@@ -75,6 +87,13 @@ const CATEGORIES_RAW = [
     ['la bicicletta', 'rower', '🚲'], ['la moto', 'motocykl/motor', '🏍️'], ['la nave', 'statek', '🚢'], ['la barca', 'łódź/łódka', '⛵'],
     ['il taxi', 'taksówka', '🚕'], ['il camion', 'ciężarówka', '🚚'], ['la metropolitana', 'metro', '🚇'], ["l'elicottero", 'helikopter/śmigłowiec', '🚁'],
     ['il tram', 'tramwaj', '🚋'],
+  ] },
+  { id: 'miasto', title: 'Miasto', icon: '🏙️', color: '#475467', kind: 'emoji', items: [
+    ['la scuola', 'szkoła', '🏫'], ["l'ospedale", 'szpital', '🏥'], ['la banca', 'bank', '🏦'], ["l'albergo", 'hotel', '🏨'],
+    ['la chiesa', 'kościół', '⛪'], ['il negozio', 'sklep', '🏪'], ['il supermercato', 'supermarket', '🛒'], ["l'ufficio postale", 'poczta', '🏤'],
+    ['il castello', 'zamek', '🏰'], ['lo stadio', 'stadion', '🏟️'], ['la stazione', 'dworzec/stacja', '🚉'], ["l'aeroporto", 'lotnisko', '🛫'],
+    ['il museo', 'muzeum', '🏛️'], ['il parco', 'park', '🏞️'], ['la fontana', 'fontanna', '⛲'], ['il ponte', 'most', '🌉'],
+    ['la farmacia', 'apteka', '💊'], ['il semaforo', 'światła/sygnalizacja świetlna', '🚦'],
   ] },
   { id: 'natura', title: 'Pogoda i natura', icon: '🌤️', color: '#0086c9', kind: 'emoji', items: [
     ['il sole', 'słońce', '☀️'], ['la luna', 'księżyc', '🌙'], ['la stella', 'gwiazda', '⭐'], ['la pioggia', 'deszcz', '🌧️'],
@@ -96,6 +115,11 @@ const CATEGORIES_RAW = [
     ['la penna', 'długopis', '🖊️'], ['la matita', 'ołówek', '✏️'], ['il libro', 'książka', '📕'], ['il quaderno', 'zeszyt', '📓'],
     ['le forbici', 'nożyczki', '✂️'], ['lo zaino', 'plecak', '🎒'], ['il righello', 'linijka', '📏'], ['la lettera', 'list', '✉️'],
     ['il calendario', 'kalendarz', '📅'], ['la mappa', 'mapa', '🗺️'], ['la puntina', 'pinezka', '📌'], ['il pennello', 'pędzel', '🖌️'],
+  ] },
+  { id: 'muzyka', title: 'Muzyka', icon: '🎸', color: '#7a2e98', kind: 'emoji', items: [
+    ['la chitarra', 'gitara', '🎸'], ['il pianoforte', 'fortepian/pianino', '🎹'], ['il violino', 'skrzypce', '🎻'], ['la batteria', 'perkusja', '🥁'],
+    ['la tromba', 'trąbka', '🎺'], ['il sassofono', 'saksofon', '🎷'], ['la fisarmonica', 'akordeon', '🪗'], ['il microfono', 'mikrofon', '🎤'],
+    ['le cuffie', 'słuchawki', '🎧'], ['la radio', 'radio', '📻'], ['la musica', 'muzyka', '🎵'],
   ] },
 ];
 
