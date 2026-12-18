@@ -1,7 +1,7 @@
 /* =========================================================================
  * Ekrany aplikacji: Nauka, Powtórki, Słówka, Profil
  * ========================================================================= */
-const TABS = ['nauka', 'powtorki', 'slowka', 'profil'];
+const TABS = ['nauka', 'powtorki', 'kategorie', 'slowka', 'profil'];
 
 const App = {
   tab: 'nauka',
@@ -98,6 +98,7 @@ function applyTheme() {
 }
 
 function onKey(e) {
+  if (typeof Cards !== 'undefined' && Cards.isOpen) return Cards.onKey(e);
   if ($('#lesson').classList.contains('hidden')) {
     if (e.key === 'Escape') closeModal();
     return;

@@ -513,3 +513,93 @@ textarea.answer { resize: none; font-size: 1.2rem; min-height: 96px; background:
   border-radius: 999px; background: var(--red); color: #fff; font-size: .7rem; font-weight: 900; font-style: normal;
   display: grid; place-items: center; line-height: 1;
 }
+
+/* =========================================================================
+ * KATEGORIE OBRAZKOWE
+ * ========================================================================= */
+.page-sub { margin: -8px 0 16px; }
+.cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 560px) { .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cat-tile {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  padding: 14px 14px 12px; border-radius: var(--radius); background: var(--surface); color: var(--ink);
+  border: 2px solid var(--line); border-bottom: 5px solid color-mix(in srgb, var(--uc) 70%, var(--line));
+  box-shadow: var(--shadow); min-height: 132px; transition: transform .08s;
+}
+.cat-tile:active { transform: translateY(3px); border-bottom-width: 2px; margin-top: 3px; }
+.cat-tile:hover { border-color: color-mix(in srgb, var(--uc) 55%, var(--line)); }
+.cat-icon {
+  font-size: 2rem; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 6px;
+  background: color-mix(in srgb, var(--uc) 16%, var(--surface));
+}
+.cat-tile b { font-size: 1.02rem; font-weight: 900; line-height: 1.2; }
+.cat-tile small { color: var(--muted); }
+.cat-bar { align-self: stretch; height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: auto; }
+.cat-bar i { display: block; height: 100%; background: var(--uc); border-radius: 999px; }
+.cat-badge { position: absolute; top: 10px; right: 10px; font-size: .8rem; font-weight: 900; background: var(--surface-2); padding: 2px 8px; border-radius: 999px; }
+
+.cat-sheet-head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.cat-sheet-head > span { font-size: 2.2rem; width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--uc) 16%, var(--surface)); flex: none; }
+.cat-sheet-head h2 { margin: 0 0 2px !important; }
+.cat-preview { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
+.cat-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.cat-action {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 10px; border-radius: 16px;
+  border: 0; color: #fff; font-size: 1rem;
+}
+.cat-action span { font-size: 2rem; }
+.cat-action b { font-size: 1.1rem; font-weight: 900; }
+.cat-action small { opacity: .9; }
+.cat-action.learn { background: var(--blue); box-shadow: 0 5px 0 color-mix(in srgb, var(--blue) 65%, #000); }
+.cat-action.train { background: var(--green); box-shadow: 0 5px 0 var(--green-2); }
+.cat-action:active { transform: translateY(4px); box-shadow: none; }
+
+/* obrazki */
+.pic { display: grid; place-items: center; flex: none; user-select: none; }
+.pic-emoji { font-size: 7rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.pic-num {
+  font-weight: 900; color: #fff; background: var(--uc); border-radius: 28px;
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .12);
+}
+.pic-color { border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .12), 0 6px 18px rgba(0, 0, 0, .12); }
+.pic.big.pic-emoji { width: 180px; height: 180px; font-size: 8.5rem; }
+.pic.big.pic-num { width: 170px; height: 170px; font-size: 5.5rem; }
+.pic.big.pic-color { width: 160px; height: 160px; }
+.pic.mini { width: 36px; height: 36px; font-size: 1.6rem; border-radius: 10px; background: var(--surface-2); }
+.pic.mini.pic-num { font-size: .95rem; border-radius: 10px; background: var(--uc); }
+.pic.mini.pic-color { background: var(--c); border-radius: 50%; }
+.pop { animation: pic-pop .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes pic-pop { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* karta nauki */
+.cards-head { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cards-title { font-weight: 900; font-size: .9rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.learn-card, .train-card { align-items: center; text-align: center; padding-top: 12px; }
+.learn-card .pic { margin: 8px auto 4px; }
+.learn-it { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 2.2rem; font-weight: 900; flex-wrap: wrap; }
+.learn-pl { font-size: 1.25rem; color: var(--ink-2); margin-top: -6px; }
+.learn-hint { margin-top: 10px; }
+.from-right { animation: from-right .25s ease-out; }
+.from-left { animation: from-left .25s ease-out; }
+@keyframes from-right { from { opacity: 0; transform: translateX(40px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-40px); } }
+.foot-btns.spread { justify-content: space-between; width: 100%; }
+.foot-btns.spread .btn { flex: 1; }
+
+/* trening */
+.train-card .ex-kind { font-size: 1.2rem; }
+.train-card .pic { margin: 4px auto; }
+.train-card textarea.answer { min-height: 64px; text-align: center; font-size: 1.3rem; }
+.train-card .charbar { justify-content: center; }
+.hint-line { min-height: 1.6em; font-size: 1.4rem; font-weight: 800; letter-spacing: .12em; color: var(--blue); font-family: ui-monospace, Menlo, Consolas, monospace; }
+#cardsFoot .foot-btns { flex-wrap: wrap; }
+@media (max-width: 520px) {
+  #cardsFoot .foot-btns .btn.ghost { flex: 1; padding-left: 8px; padding-right: 8px; }
+  #cardsFoot .foot-btns .btn.big { flex: 1 1 100%; }
+  .pic.big.pic-emoji { width: 150px; height: 150px; font-size: 7rem; }
+  .pic.big.pic-num { width: 140px; height: 140px; font-size: 4.6rem; }
+  .pic.big.pic-color { width: 130px; height: 130px; }
+}
+
+/* 5 zakładek na wąskim ekranie */
+@media (max-width: 380px) { .tabbar a { font-size: .66rem; } }

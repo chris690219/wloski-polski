@@ -1,0 +1,105 @@
+/*
+ * Kategorie obrazkowe: słówka z obrazkiem do nauki i treningu.
+ *
+ * Kategoria: { id, title, icon, color, kind, items }
+ *   kind: 'emoji'  – obrazek to emoji
+ *         'number' – obrazek to cyfra
+ *         'color'  – obrazek to kolorowa plama (pic = kolor CSS)
+ * Słowo: [włoski, polski, obrazek]
+ *   - warianty poprawnej odpowiedzi oddzielamy ukośnikiem, jak w kursie
+ *   - rzeczowniki podajemy z rodzajnikiem; w treningu brak rodzajnika
+ *     jest akceptowany z przypomnieniem
+ */
+const CATEGORIES_RAW = [
+  { id: 'liczby', title: 'Liczby', icon: '🔢', color: '#8e5bd0', kind: 'number', items: [
+    ['uno', 'jeden', '1'], ['due', 'dwa', '2'], ['tre', 'trzy', '3'], ['quattro', 'cztery', '4'],
+    ['cinque', 'pięć', '5'], ['sei', 'sześć', '6'], ['sette', 'siedem', '7'], ['otto', 'osiem', '8'],
+    ['nove', 'dziewięć', '9'], ['dieci', 'dziesięć', '10'], ['undici', 'jedenaście', '11'],
+    ['dodici', 'dwanaście', '12'], ['tredici', 'trzynaście', '13'], ['quattordici', 'czternaście', '14'],
+    ['quindici', 'piętnaście', '15'], ['sedici', 'szesnaście', '16'], ['diciassette', 'siedemnaście', '17'],
+    ['diciotto', 'osiemnaście', '18'], ['diciannove', 'dziewiętnaście', '19'], ['venti', 'dwadzieścia', '20'],
+  ] },
+  { id: 'kolory', title: 'Kolory', icon: '🎨', color: '#e0457b', kind: 'color', items: [
+    ['rosso', 'czerwony', '#d62828'], ['arancione', 'pomarańczowy', '#f77f00'], ['giallo', 'żółty', '#fcbf49'],
+    ['verde', 'zielony', '#2a9d4b'], ['blu', 'niebieski/granatowy', '#1d4ed8'], ['azzurro', 'błękitny/jasnoniebieski', '#5ec8f2'],
+    ['viola', 'fioletowy', '#7b2cbf'], ['rosa', 'różowy', '#f4a6c6'], ['marrone', 'brązowy', '#7f4f24'],
+    ['nero', 'czarny', '#111111'], ['bianco', 'biały', '#ffffff'], ['grigio', 'szary', '#8d99ae'],
+  ] },
+  { id: 'owoce', title: 'Owoce', icon: '🍎', color: '#d64045', kind: 'emoji', items: [
+    ['la mela', 'jabłko', '🍎'], ['la pera', 'gruszka', '🍐'], ['la banana', 'banan', '🍌'],
+    ["l'arancia", 'pomarańcza', '🍊'], ['il limone', 'cytryna', '🍋'], ["l'uva", 'winogrona/winogrono', '🍇'],
+    ['la fragola', 'truskawka', '🍓'], ['la ciliegia', 'wiśnia/czereśnia', '🍒'], ['la pesca', 'brzoskwinia', '🍑'],
+    ["l'anguria", 'arbuz', '🍉'], ["l'ananas", 'ananas', '🍍'], ['il mango', 'mango', '🥭'],
+    ['il kiwi', 'kiwi', '🥝'], ['il melone', 'melon', '🍈'], ['il cocco', 'kokos', '🥥'],
+  ] },
+  { id: 'warzywa', title: 'Warzywa', icon: '🥕', color: '#e07a1f', kind: 'emoji', items: [
+    ['la carota', 'marchewka', '🥕'], ['il pomodoro', 'pomidor', '🍅'], ['la patata', 'ziemniak', '🥔'],
+    ['la cipolla', 'cebula', '🧅'], ["l'aglio", 'czosnek', '🧄'], ['il cetriolo', 'ogórek', '🥒'],
+    ['la melanzana', 'bakłażan', '🍆'], ['il peperone', 'papryka', '🫑'], ['il broccolo', 'brokuł', '🥦'],
+    ['il mais', 'kukurydza', '🌽'], ['la lattuga', 'sałata', '🥬'], ['il fungo', 'grzyb', '🍄'],
+    ['il peperoncino', 'papryczka chili/chili', '🌶️'],
+  ] },
+  { id: 'zwierzeta', title: 'Zwierzęta', icon: '🐶', color: '#3f8f3f', kind: 'emoji', items: [
+    ['il cane', 'pies', '🐶'], ['il gatto', 'kot', '🐱'], ['il cavallo', 'koń', '🐴'], ['la mucca', 'krowa', '🐄'],
+    ['il maiale', 'świnia', '🐷'], ['la pecora', 'owca', '🐑'], ['il topo', 'mysz', '🐭'], ['il coniglio', 'królik', '🐰'],
+    ["l'uccello", 'ptak', '🐦'], ['il pesce', 'ryba', '🐟'], ["l'orso", 'niedźwiedź', '🐻'], ['il leone', 'lew', '🦁'],
+    ['la tigre', 'tygrys', '🐯'], ["l'elefante", 'słoń', '🐘'], ['la scimmia', 'małpa', '🐒'], ['la volpe', 'lis', '🦊'],
+    ['il lupo', 'wilk', '🐺'], ['la gallina', 'kura', '🐔'], ["l'ape", 'pszczoła', '🐝'], ['la farfalla', 'motyl', '🦋'],
+  ] },
+  { id: 'jedzenie', title: 'Jedzenie i napoje', icon: '🍝', color: '#c2410c', kind: 'emoji', items: [
+    ['il pane', 'chleb', '🍞'], ['il formaggio', 'ser', '🧀'], ["l'uovo", 'jajko', '🥚'], ['la pizza', 'pizza', '🍕'],
+    ['la pasta', 'makaron', '🍝'], ['il gelato', 'lody', '🍦'], ['la torta', 'tort/ciasto', '🎂'], ['il cornetto', 'rogalik/croissant', '🥐'],
+    ['il riso', 'ryż', '🍚'], ['la carne', 'mięso', '🥩'], ['il caffè', 'kawa', '☕'], ['il tè', 'herbata', '🍵'],
+    ['il latte', 'mleko', '🥛'], ["l'acqua", 'woda', '💧'], ['il vino', 'wino', '🍷'], ['la birra', 'piwo', '🍺'],
+  ] },
+  { id: 'ubrania', title: 'Ubrania', icon: '👕', color: '#c11574', kind: 'emoji', items: [
+    ['la maglietta', 'koszulka/t-shirt', '👕'], ['i pantaloni', 'spodnie', '👖'], ['il vestito', 'sukienka', '👗'],
+    ['la camicia', 'koszula', '👔'], ['la giacca', 'kurtka/płaszcz', '🧥'], ['le scarpe', 'buty', '👞'],
+    ['gli stivali', 'kozaki/buty z cholewami', '👢'], ['il cappello', 'kapelusz', '🎩'], ['il berretto', 'czapka z daszkiem/czapka', '🧢'],
+    ['la sciarpa', 'szalik', '🧣'], ['i guanti', 'rękawiczki', '🧤'], ['le calze', 'skarpetki', '🧦'],
+    ['gli occhiali', 'okulary', '👓'], ['la borsa', 'torebka/torba', '👜'], ["l'ombrello", 'parasol', '☂️'],
+  ] },
+  { id: 'cialo', title: 'Ciało', icon: '👂', color: '#d92d20', kind: 'emoji', items: [
+    ["l'occhio", 'oko', '👁️'], ["l'orecchio", 'ucho', '👂'], ['il naso', 'nos', '👃'], ['la bocca', 'usta', '👄'],
+    ['il dente', 'ząb', '🦷'], ['la lingua', 'język', '👅'], ['la mano', 'dłoń/ręka', '✋'], ['il piede', 'stopa', '🦶'],
+    ['la gamba', 'noga', '🦵'], ['il braccio', 'ręka/ramię', '💪'], ['il cuore', 'serce', '❤️'], ['il cervello', 'mózg', '🧠'],
+  ] },
+  { id: 'dom', title: 'Dom', icon: '🏠', color: '#b54708', kind: 'emoji', items: [
+    ['la casa', 'dom', '🏠'], ['la porta', 'drzwi', '🚪'], ['la finestra', 'okno', '🪟'], ['il letto', 'łóżko', '🛏️'],
+    ['la sedia', 'krzesło', '🪑'], ['il divano', 'kanapa/sofa', '🛋️'], ['la doccia', 'prysznic', '🚿'], ['la vasca da bagno', 'wanna', '🛁'],
+    ['il water', 'toaleta/sedes', '🚽'], ['la chiave', 'klucz', '🔑'], ['la lampadina', 'żarówka', '💡'], ['lo specchio', 'lustro', '🪞'],
+    ["l'orologio", 'zegar/zegarek', '⏰'], ['il telefono', 'telefon', '📱'], ['il computer', 'komputer', '💻'], ['la televisione', 'telewizor/telewizja', '📺'],
+  ] },
+  { id: 'transport', title: 'Transport', icon: '🚗', color: '#1e88b6', kind: 'emoji', items: [
+    ['la macchina', 'samochód', '🚗'], ["l'autobus", 'autobus', '🚌'], ['il treno', 'pociąg', '🚆'], ["l'aereo", 'samolot', '✈️'],
+    ['la bicicletta', 'rower', '🚲'], ['la moto', 'motocykl/motor', '🏍️'], ['la nave', 'statek', '🚢'], ['la barca', 'łódź/łódka', '⛵'],
+    ['il taxi', 'taksówka', '🚕'], ['il camion', 'ciężarówka', '🚚'], ['la metropolitana', 'metro', '🚇'], ["l'elicottero", 'helikopter/śmigłowiec', '🚁'],
+    ['il tram', 'tramwaj', '🚋'],
+  ] },
+  { id: 'natura', title: 'Pogoda i natura', icon: '🌤️', color: '#0086c9', kind: 'emoji', items: [
+    ['il sole', 'słońce', '☀️'], ['la luna', 'księżyc', '🌙'], ['la stella', 'gwiazda', '⭐'], ['la pioggia', 'deszcz', '🌧️'],
+    ['la neve', 'śnieg', '❄️'], ['la nuvola', 'chmura', '☁️'], ['il vento', 'wiatr', '💨'], ["l'arcobaleno", 'tęcza', '🌈'],
+    ['il fulmine', 'piorun/błyskawica', '⚡'], ['il fiore', 'kwiat', '🌸'], ["l'albero", 'drzewo', '🌳'], ['il mare', 'morze', '🌊'],
+    ['la montagna', 'góra', '⛰️'], ['il fuoco', 'ogień', '🔥'],
+  ] },
+  { id: 'zawody', title: 'Zawody', icon: '👨‍🍳', color: '#344054', kind: 'emoji', items: [
+    ['il medico', 'lekarz', '👨‍⚕️'], ['il cuoco', 'kucharz', '👨‍🍳'], ['il poliziotto', 'policjant', '👮'], ['il pompiere', 'strażak', '👨‍🚒'],
+    ["l'insegnante", 'nauczyciel/nauczycielka', '👨‍🏫'], ['il contadino', 'rolnik', '👨‍🌾'], ['il pilota', 'pilot', '👨‍✈️'], ["l'astronauta", 'astronauta', '👨‍🚀'],
+    ['il meccanico', 'mechanik', '👨‍🔧'], ['il cantante', 'piosenkarz/śpiewak', '👨‍🎤'], ['il pittore', 'malarz', '👨‍🎨'], ['lo scienziato', 'naukowiec', '👨‍🔬'],
+  ] },
+  { id: 'sport', title: 'Sport', icon: '⚽', color: '#099250', kind: 'emoji', items: [
+    ['il calcio', 'piłka nożna', '⚽'], ['il tennis', 'tenis', '🎾'], ['la pallacanestro', 'koszykówka', '🏀'], ['la pallavolo', 'siatkówka', '🏐'],
+    ['il nuoto', 'pływanie', '🏊'], ['la corsa', 'bieganie/bieg', '🏃'], ['lo sci', 'narciarstwo/narty', '⛷️'], ['il ciclismo', 'kolarstwo', '🚴'],
+    ['il pugilato', 'boks', '🥊'], ['il golf', 'golf', '⛳'], ['lo yoga', 'joga', '🧘'],
+  ] },
+  { id: 'szkola', title: 'Szkoła i biuro', icon: '✏️', color: '#4e5ba6', kind: 'emoji', items: [
+    ['la penna', 'długopis', '🖊️'], ['la matita', 'ołówek', '✏️'], ['il libro', 'książka', '📕'], ['il quaderno', 'zeszyt', '📓'],
+    ['le forbici', 'nożyczki', '✂️'], ['lo zaino', 'plecak', '🎒'], ['il righello', 'linijka', '📏'], ['la lettera', 'list', '✉️'],
+    ['il calendario', 'kalendarz', '📅'], ['la mappa', 'mapa', '🗺️'], ['la puntina', 'pinezka', '📌'], ['il pennello', 'pędzel', '🖌️'],
+  ] },
+];
+
+const CATEGORIES = CATEGORIES_RAW.map(c => ({
+  ...c,
+  items: c.items.map(([it, pl, pic]) => ({ it, pl, pic, key: 'k:' + c.id + ':' + it.toLowerCase() })),
+}));
