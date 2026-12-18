@@ -71,6 +71,7 @@ const Cards = {
   get isOpen() { return !$('#cards').classList.contains('hidden'); },
 
   open(cat, mode) {
+    if (!requireLogin(() => this.open(cat, mode))) return;
     this.cat = cat;
     this.mode = mode;
     $('#cards').classList.remove('hidden');
@@ -240,6 +241,7 @@ const Cards = {
   finishTrain() {
     this.finished = true;
     const S = Storage.state;
+    S.sessionsDone = (S.sessionsDone || 0) + 1;
     const score = Math.round(this.firstTry / this.total * 100);
     S.categories = S.categories || {};
     const st = S.categories[this.cat.id] || { best: 0, plays: 0, learned: false };

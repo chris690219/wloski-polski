@@ -161,6 +161,7 @@ function defaultState() {
     settings: { goal: 20, sound: true, autoplay: true, rate: 0.9, unlockAll: false, theme: 'auto', speak: true, unlockGranted: false },
     migratedClassic: false,
     categories: {},                  // { kategoria: { best: 0..100, plays, learned } }
+    sessionsDone: 0,                 // ukończone lekcje, powtórki i treningi (do bramki logowania)
     deletedWords: [],                // id usuniętych własnych słów (dla synchronizacji)
     updatedAt: 0,                    // ms – ostatnia zmiana stanu
     resetAt: 0,                      // ms – ostatnie wyzerowanie / wczytanie kopii

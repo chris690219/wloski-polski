@@ -13,7 +13,9 @@ Darmowa aplikacja do nauki włoskiego dla Polaków, w stylu Duolingo. Działa w 
 - **Wymowa włoska** przez wbudowaną w przeglądarkę syntezę mowy, także w wolnym tempie 🐢.
 - **Ćwiczenia mówienia 🎤**: powiedz słowo lub zdanie na głos, a przeglądarka sprawdzi wymowę. Działa w Chrome, Edge i Safari (wymaga internetu i zgody na mikrofon). Można je wyłączyć w ustawieniach albo pominąć na 15 minut przyciskiem „Nie mogę teraz mówić”.
 - **Odpowiedź głosem**: wszędzie, gdzie wpisuje się słowo po włosku (pisanie w lekcjach, dyktando, trening kategorii), obok pola jest przycisk 🎤. Usłyszany tekst trafia do pola i od razu jest sprawdzany; brak rodzajnika czy akcentu nie jest błędem. Można też poprawić tekst ręcznie i sprawdzić go jak zwykłą odpowiedź.
-- **Konta i synchronizacja ☁️** (opcjonalnie, przez Firebase): logowanie kontem Google lub linkiem z e-maila. Postęp synchronizuje się między telefonem a komputerem, a nauka bez internetu dalej działa.
+- **Konta i synchronizacja ☁️** (przez Firebase): logowanie kontem Google lub linkiem z e-maila (przycisk „👤 Zaloguj” w pasku górnym). Postęp synchronizuje się między telefonem a komputerem, a nauka bez internetu dalej działa.
+  - **Pierwsze 3 lekcje lub treningi są bez konta.** Przed czwartym aplikacja prosi o zalogowanie i po zalogowaniu sama uruchamia to, co użytkownik chciał zacząć. Przeglądanie słówek i Profil zostają dostępne.
+  - Gdy serwer logowania jest nieosiągalny (brak internetu, zablokowana sieć), aplikacja nie blokuje nauki, tylko przypomina o zalogowaniu. Liczbę darmowych sesji zmienia się stałą `FREE_SESSIONS` w `js/app.js`.
 - **Wyrozumiałe sprawdzanie**: brak akcentu, brak polskiego znaku, brak rodzajnika lub drobna literówka nie są liczone jako błąd, ale aplikacja o nich przypomina.
 - **Powtórki z odstępami (system Leitnera)**: słowa wracają wtedy, gdy zaczynasz je zapominać. Do tego lista błędów, trening najsłabszych słów i trening słuchu.
 - **Motywacja**: XP, dzienny cel, seria dni 🔥 oraz wykres z ostatnich 7 dni.
