@@ -56,10 +56,13 @@ function renderTopbar() {
   const streak = currentStreak();
   const doneToday = S.streak.last === todayStr();
   const pct = Math.min(100, Math.round(todayXP() / S.settings.goal * 100));
-  $('#topStats').innerHTML = `
+  const login = Sync.enabled && !Sync.loggedIn
+    ? `<button class="chip login-chip" id="topLogin" title="Zaloguj się, aby zapisywać postęp w chmurze">👤 Zaloguj</button>` : '';
+  $('#topStats').innerHTML = `${login}
     <span class="chip ${doneToday ? 'fire' : 'cold'}" title="Seria dni nauki">🔥 ${streak}</span>
     <span class="chip xp" title="Punkty doświadczenia">⭐ ${S.xp}</span>
     <span class="ring" style="--p:${pct}" title="Dzienny cel: ${todayXP()}/${S.settings.goal} XP"><span>${pct >= 100 ? '✓' : '🎯'}</span></span>`;
+  $('#topLogin')?.addEventListener('click', openLoginModal);
 }
 
 /* ---------- ekran powitalny ---------- */
@@ -645,22 +648,44 @@ function accountCard() {
         <button class="btn light small" id="syncNow">🔄 Synchronizuj teraz</button>
         <button class="btn ghost small" id="logout">Wyloguj</button>
       </div>`;
-  } else if (App.linkSentTo) {
-    body = `
+  } else {
+    body = loginOptionsHtml();
+  }
+  return `<section class="card" id="accountCard"><h2 class="card-title">☁️ Konto i synchronizacja</h2>${body}</section>`;
+}
+
+/** Opcje logowania dla niezalogowanych: Google albo link na e-mail. */
+function loginOptionsHtml() {
+  if (!Sync.ready) return `<p class="muted">Łączenie z serwerem…</p>`;
+  if (App.linkSentTo) {
+    return `
       <p>📧 Wysłaliśmy link logowania na <b>${esc(App.linkSentTo)}</b>.</p>
       <p class="muted small">Otwórz e-mail <b>na tym urządzeniu</b> i kliknij link. Nie widzisz wiadomości? Sprawdź folder spam.</p>
       <button class="btn ghost small" id="changeEmail">Zmień adres e-mail</button>`;
-  } else {
-    body = `
+  }
+  return `
       <p class="muted small">Zaloguj się, aby zapisywać postęp w chmurze i uczyć się na telefonie i komputerze. Twój obecny postęp zostanie zachowany.</p>
       <button class="btn light wide google-btn" id="googleLogin"><span class="g-logo" aria-hidden="true">G</span> Zaloguj przez Google</button>
-      <div class="or"><span>lub link na e-mail</span></div>
+      <div class="or"><span>lub link na e-mail (bez hasła)</span></div>
       <form id="emailLogin" class="email-row">
         <input type="email" name="email" placeholder="twój@email.pl" required autocomplete="email">
         <button class="btn primary">Wyślij</button>
       </form>`;
-  }
-  return `<section class="card" id="accountCard"><h2 class="card-title">☁️ Konto i synchronizacja</h2>${body}</section>`;
+}
+
+/** Okno logowania otwierane przyciskiem „Zaloguj” w pasku górnym. */
+function openLoginModal() {
+  openModal(`<h2>☁️ Zaloguj się</h2><div id="loginBox">${loginOptionsHtml()}</div>
+    <button class="btn ghost wide modal-cancel" data-close>Anuluj</button>`);
+  bindAccount($('#loginBox'));
+}
+/** Odświeża treść okna logowania (np. po wysłaniu linku albo po połączeniu z serwerem). */
+function refreshLoginBox() {
+  const box = $('#loginBox');
+  if (!box) return false;
+  box.innerHTML = loginOptionsHtml();
+  bindAccount(box);
+  return true;
 }
 
 function bindAccount(root) {
@@ -673,13 +698,13 @@ function bindAccount(root) {
     try {
       await Sync.sendLink(email);
       App.linkSentTo = email;
-      App.render();
+      if (!refreshLoginBox() || App.tab === 'profil') App.render();
     } catch (err) {
       toast('Nie udało się wysłać: ' + esc(friendlyAuthError(err)));
       btn.disabled = false;
     }
   });
-  $('#changeEmail', root)?.addEventListener('click', () => { App.linkSentTo = ''; App.render(); });
+  $('#changeEmail', root)?.addEventListener('click', () => { App.linkSentTo = ''; if (!refreshLoginBox() || App.tab === 'profil') App.render(); });
   $('#syncNow', root)?.addEventListener('click', () => Sync.sync());
   $('#copyUid', root)?.addEventListener('click', () => copyText(Sync.user?.id || ''));
   $('#logout', root)?.addEventListener('click', async () => {
@@ -701,9 +726,10 @@ function renderLoginBanner() {
     <section class="card login-banner">
       <span class="lb-icon">☁️</span>
       <div class="grow"><b>Zapisuj postęp w chmurze</b><div class="muted small">Zaloguj się, aby uczyć się na telefonie i komputerze i nie stracić postępu.</div></div>
-      <a class="btn primary small" href="#profil">Zaloguj</a>
+      <button class="btn primary small" id="bannerLogin">Zaloguj</button>
       <button class="icon-btn" aria-label="Zamknij">✕</button>
     </section>`;
+  $('#bannerLogin', el).addEventListener('click', openLoginModal);
   $('.icon-btn', el).addEventListener('click', () => {
     try { localStorage.setItem('wp_login_banner', 'off'); } catch { /* brak */ }
     el.innerHTML = '';
@@ -713,6 +739,11 @@ function renderLoginBanner() {
 let wasLoggedIn = null;
 function onSyncChange() {
   renderLoginBanner();
+  renderTopbar();
+  if ($('#loginBox')) {
+    if (Sync.loggedIn) { closeModal(); toast('Zalogowano ✔'); }
+    else if (!$('#loginBox').contains(document.activeElement)) refreshLoginBox();
+  }
   if (Sync.loggedIn) App.linkSentTo = '';
   const changed = wasLoggedIn !== null && wasLoggedIn !== Sync.loggedIn;
   wasLoggedIn = Sync.loggedIn;

@@ -628,3 +628,17 @@ textarea.answer { resize: none; font-size: 1.2rem; min-height: 96px; background:
 .train-card .pic.pop:not(.big).pic-emoji { width: 110px; height: 110px; font-size: 5rem; }
 .phrase-pl { justify-content: center; text-align: center; font-size: 1.15rem; width: 100%; }
 .train-card .hint-line { letter-spacing: .06em; font-size: 1.15rem; line-height: 1.4; }
+
+/* ---------- przycisk „Zaloguj” w pasku górnym ---------- */
+.login-chip {
+  border: 0; cursor: pointer; background: var(--green); color: #fff;
+  box-shadow: 0 2px 0 var(--green-2); font-family: inherit;
+}
+.login-chip:active { transform: translateY(2px); box-shadow: none; }
+.topbar { gap: 8px; }
+.top-stats { gap: 6px; min-width: 0; }
+@media (max-width: 380px) {
+  .brand { font-size: 1.05rem; gap: 6px; }
+  .top-stats .chip { padding: 4px 8px; font-size: .88rem; }
+}
+.modal-cancel { margin-top: 16px; }
