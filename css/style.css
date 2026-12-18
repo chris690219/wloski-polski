@@ -646,3 +646,11 @@ textarea.answer { resize: none; font-size: 1.2rem; min-height: 96px; background:
 /* ---------- bramka logowania po 3 lekcjach ---------- */
 .gate-head { font-size: 3rem; text-align: center; line-height: 1; margin-top: 4px; }
 .gate-head + h2 { text-align: center; }
+
+/* ---------- akceptacja kont ---------- */
+.access-status { font-size: .88rem; font-weight: 700; padding: 6px 10px; border-radius: 10px; margin: 6px 0 4px; }
+.access-status.ok { background: var(--green-soft); color: var(--green); }
+.access-status.wait { background: var(--gold-soft); color: var(--ink-2); }
+.access-status.no { background: var(--red-soft); color: var(--red); }
+#accessBox h2 { text-align: center; }
+.count:empty { display: none; }
