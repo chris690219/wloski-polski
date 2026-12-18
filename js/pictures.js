@@ -7,7 +7,14 @@
 function picHtml(cat, item, extra = '') {
   if (cat.kind === 'number') return `<div class="pic pic-num ${extra}" style="--uc:${cat.color}">${esc(item.pic)}</div>`;
   if (cat.kind === 'color') return `<div class="pic pic-color ${extra}" style="--c:${item.pic}" role="img" aria-label="kolor"></div>`;
-  return `<div class="pic pic-emoji ${extra}" role="img" aria-label="obrazek">${item.pic}</div>`;
+  // kilka emoji obok siebie (np. 👨👩👧) rysujemy mniejsze, żeby zmieściły się w karcie
+  const n = emojiCount(item.pic);
+  return `<div class="pic pic-emoji ${n > 1 ? 'multi multi-' + Math.min(n, 3) : ''} ${extra}" role="img" aria-label="obrazek">${item.pic}</div>`;
+}
+
+/** Liczba widocznych emoji (grafemów) w tekście; bez Intl.Segmenter przyjmujemy 1. */
+function emojiCount(s) {
+  try { return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].length; } catch { return 1; }
 }
 
 const catStats = id => (Storage.state.categories || {})[id] || { best: 0, plays: 0, learned: false };

@@ -16,7 +16,7 @@ Darmowa aplikacja do nauki włoskiego dla Polaków, w stylu Duolingo. Działa w 
 - **Wyrozumiałe sprawdzanie**: brak akcentu, brak polskiego znaku, brak rodzajnika lub drobna literówka nie są liczone jako błąd, ale aplikacja o nich przypomina.
 - **Powtórki z odstępami (system Leitnera)**: słowa wracają wtedy, gdy zaczynasz je zapominać. Do tego lista błędów, trening najsłabszych słów i trening słuchu.
 - **Motywacja**: XP, dzienny cel, seria dni 🔥 oraz wykres z ostatnich 7 dni.
-- **Kategorie obrazkowe 🎴**: 18 kafelków (liczby, kolory, owoce, warzywa, zwierzęta, jedzenie, kuchnia, ubrania, ciało, uczucia, dom, transport, miasto, natura, zawody, sport, szkoła, muzyka), ponad 250 słów.
+- **Kategorie obrazkowe 🎴**: 21 kafelków (liczby, kolory, owoce, warzywa, zwierzęta, rodzina, jedzenie, kuchnia, ubrania, ciało, uczucia, dom, transport, miasto, pogoda, natura, zawody, sport, szkoła, święta, muzyka), prawie 300 słów.
   - **Ucz się**: karta z obrazkiem, włoskim słowem (czytanym na głos) i tłumaczeniem; przewijanie przyciskami, gestem lub strzałkami.
   - **Trenuj**: obrazek wyskakuje na ekran, a Ty wpisujesz jego nazwę po włosku. Jest podpowiedź (kolejne litery), a błędne odpowiedzi wracają na koniec.
   - Wynik i najlepszy rezultat widać na kafelku; synchronizują się z kontem.

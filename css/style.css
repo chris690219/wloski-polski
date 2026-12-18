@@ -603,3 +603,11 @@ textarea.answer { resize: none; font-size: 1.2rem; min-height: 96px; background:
 
 /* 5 zakładek na wąskim ekranie */
 @media (max-width: 380px) { .tabbar a { font-size: .66rem; } }
+/* kilka emoji na jednym obrazku (np. 👨👩👧) */
+.pic.big.pic-emoji.multi-2 { width: 230px; font-size: 5.6rem; }
+.pic.big.pic-emoji.multi-3 { width: 260px; font-size: 4.4rem; }
+.pic.mini.pic-emoji.multi { width: auto; padding: 0 4px; font-size: 1rem; }
+@media (max-width: 520px) {
+  .pic.big.pic-emoji.multi-2 { width: 200px; font-size: 4.8rem; }
+  .pic.big.pic-emoji.multi-3 { width: 230px; font-size: 3.8rem; }
+}
