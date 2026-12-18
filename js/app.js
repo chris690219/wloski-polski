@@ -662,7 +662,7 @@ function accountCard() {
  * i Profil zostają dostępne. Jeśli nie da się połączyć z serwerem logowania
  * (brak internetu, zablokowana sieć), nie blokujemy – tylko przypominamy.
  * ========================================================================= */
-const FREE_SESSIONS = 3;
+const FREE_SESSIONS = 5;
 
 /** Ile sesji już ukończono (licznik albo – dla starszych danych – liczba ukończonych lekcji). */
 function sessionsDone() {
