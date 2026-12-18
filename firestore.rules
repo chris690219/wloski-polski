@@ -51,6 +51,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Akceptacja nowych kont: po pierwszym zalogowaniu konto czeka („pending”),
+    // pełny dostęp przyznaje administrator („approved”) albo go odmawia („rejected”).
+    match /accessRequests/{uid} {
+      function validAccessRequest() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['uid', 'email', 'name', 'status', 'createdAt'])
+          && d.uid == uid
+          && d.status == 'pending'
+          && d.email is string && d.email.size() < 200
+          && d.name is string && d.name.size() < 200;
+      }
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      // użytkownik tworzy tylko prośbę „pending”; status zmienia administrator
+      allow create: if isOwner(uid) && validAccessRequest();
+      allow update: if isAdmin()
+        || (isOwner(uid) && resource.data.status == 'rejected' && validAccessRequest());
+      allow delete: if isAdmin();
+    }
+
     // Wygenerowane kody (otwartym tekstem) – widzi i zapisuje tylko administrator.
     match /unlockCodes/{uid} {
       allow read, write: if isAdmin();

@@ -190,6 +190,39 @@ const FirebaseBackend = {
     const byUid = Object.fromEntries(codes.docs.map(d => [d.id, d.data().code]));
     return reqs.docs.map(d => ({ ...this._req(d), code: byUid[d.id] || '' }));
   },
+  /* ----- akceptacja nowych kont (accessRequests/{uid}) ----- */
+  /** Status konta; przy pierwszym logowaniu tworzy prośbę o akceptację. */
+  async ensureAccess(user) {
+    const ref = this.f.doc(this.db, 'accessRequests', user.id);
+    const snap = await this.f.getDoc(ref);
+    if (snap.exists()) return snap.data().status;
+    await this.f.setDoc(ref, {
+      uid: user.id, email: user.email || '', name: user.name || '', status: 'pending', createdAt: this.f.serverTimestamp(),
+    });
+    return 'pending';
+  },
+  /** Ponowna prośba po odrzuceniu. */
+  async requestAccessAgain(user) {
+    await this.f.setDoc(this.f.doc(this.db, 'accessRequests', user.id), {
+      uid: user.id, email: user.email || '', name: user.name || '', status: 'pending', createdAt: this.f.serverTimestamp(),
+    });
+  },
+  /** Nasłuch zmian statusu – akceptacja działa od razu, bez odświeżania strony. */
+  watchAccess(uid, cb) {
+    return this.f.onSnapshot(this.f.doc(this.db, 'accessRequests', uid),
+      snap => cb(snap.exists() ? snap.data().status : null), err => console.warn('watchAccess', err));
+  },
+  async listAccess() {
+    const f = this.f;
+    const snap = await f.getDocs(f.query(f.collection(this.db, 'accessRequests'), f.orderBy('createdAt', 'desc')));
+    return snap.docs.map(d => this._req(d));
+  },
+  async decideAccess(uid, approve) {
+    await this.f.updateDoc(this.f.doc(this.db, 'accessRequests', uid), {
+      status: approve ? 'approved' : 'rejected', decidedAt: this.f.serverTimestamp(),
+    });
+  },
+
   async decide(uid, approve, code, email) {
     const f = this.f, batch = f.writeBatch(this.db);
     const req = f.doc(this.db, 'unlockRequests', uid);
@@ -270,9 +303,9 @@ const Sync = {
         const was = this.user?.id;
         this.user = user;
         this.ready = true;
-        if (!user) { this.status = 'idle'; this.admin = false; this.pending = 0; }
+        if (!user) { this.status = 'idle'; this.admin = false; this.pending = 0; this.access = null; this._unwatch?.(); this._unwatch = null; }
         this.onChange();
-        if (user && user.id !== was) { this.sync(); this.checkAdmin(); }
+        if (user && user.id !== was) { this.sync(); this.afterLogin(); }
       });
       this.connected = true;
     } catch (e) {
@@ -298,6 +331,9 @@ const Sync = {
   },
   async logout() {
     try { await this.backend.signOut(); } catch { /* i tak czyścimy */ }
+    this._unwatch?.();
+    this._unwatch = null;
+    this.access = null;
     this.user = null;
     this.status = 'idle';
     this.admin = false;
@@ -316,13 +352,58 @@ const Sync = {
     if (this.admin) await this.refreshPending();
     this.onChange();
   },
+
+  /* ----- akceptacja kont ----- */
+  // access: null (sprawdzam) | 'pending' | 'approved' | 'rejected' | 'unknown' (błąd – nie blokujemy)
+  access: null,
+  get hasAccess() {
+    if (!this.enabled) return true;
+    if (!this.user) return false;
+    return this.admin || this.access !== 'pending' && this.access !== 'rejected';
+  },
+  async afterLogin() {
+    await this.checkAdmin();
+    if (!this.user) return;
+    if (this.admin) { this.access = 'approved'; this.onChange(); return; }
+    try {
+      this.access = await this.backend.ensureAccess(this.user);
+    } catch (e) {
+      // brak reguł Firestore lub sieci – nie odcinaj ludzi od nauki
+      console.warn('ensureAccess', e);
+      this.access = 'unknown';
+    }
+    this.onChange();
+    this._unwatch?.();
+    try {
+      this._unwatch = this.backend.watchAccess(this.user.id, status => {
+        const before = this.access;
+        if (!status || status === before) return;
+        this.access = status;
+        if (status === 'approved' && before === 'pending') toast('✅ Twoje konto zostało zaakceptowane!');
+        this.onChange();
+      });
+    } catch (e) { console.warn(e); }
+  },
+  async requestAccessAgain() {
+    await this.backend.requestAccessAgain(this.user);
+    this.access = 'pending';
+    this.onChange();
+  },
   async refreshPending() {
     if (!this.admin) return [];
-    try {
-      const list = await this.backend.listRequests();
-      this.pending = list.filter(r => r.status === 'pending').length;
-      return list;
-    } catch (e) { console.warn(e); return null; }
+    let codes = null, accounts = [];
+    try { codes = await this.backend.listRequests(); } catch (e) { console.warn(e); }
+    try { accounts = await this.backend.listAccess(); } catch (e) { console.warn(e); accounts = null; }
+    this.accessList = accounts;
+    this.codePending = (codes || []).filter(r => r.status === 'pending').length;
+    this.pending = this.codePending + (accounts || []).filter(r => r.status === 'pending').length;
+    return codes;
+  },
+  accessList: [],
+  async decideAccess(req, approve) {
+    await this.backend.decideAccess(req.uid, approve);
+    await this.refreshPending();
+    this.onChange();
   },
   myRequest() { return this.backend.getRequest(this.user.id); },
   requestCode(note) {

@@ -20,7 +20,7 @@ const App = {
     $('#checkBtn').addEventListener('click', () => Session.primary());
     $('#skipBtn').addEventListener('click', () => Session.skip());
     $('#lessonClose').addEventListener('click', () => Session.close());
-    $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+    $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) { App.pendingAction = null; closeModal(); } });
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-say]');
       if (b) { e.stopPropagation(); Speech.speak(b.dataset.say); }
@@ -103,7 +103,7 @@ function applyTheme() {
 function onKey(e) {
   if (typeof Cards !== 'undefined' && Cards.isOpen) return Cards.onKey(e);
   if ($('#lesson').classList.contains('hidden')) {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') { App.pendingAction = null; closeModal(); }
     return;
   }
   const inField = e.target.matches('textarea, input');
@@ -563,7 +563,9 @@ async function renderUnlockFlow(showForm = false) {
 /* ---------- panel administratora: prośby o kod ---------- */
 function adminCardShell() {
   if (!Sync.admin) return '';
-  return `<section class="card" id="adminCard"><h2 class="card-title">🛡️ Prośby o kod <span class="count" id="adminCount">${Sync.pending || ''}</span></h2>
+  return `<section class="card" id="accessCard"><h2 class="card-title">👥 Nowe konta <span class="count" id="accessCount"></span></h2>
+    <div id="accessList"><p class="muted small">Wczytuję…</p></div></section>
+    <section class="card" id="adminCard"><h2 class="card-title">🛡️ Prośby o kod <span class="count" id="adminCount">${Sync.codePending || ''}</span></h2>
     <div id="adminList"><p class="muted small">Wczytuję…</p></div></section>`;
 }
 
@@ -571,8 +573,9 @@ async function loadAdminList() {
   const box = $('#adminList');
   if (!box) return;
   const list = await Sync.refreshPending();
+  renderAccessList();
   if (!list) { box.innerHTML = `<p class="warn">Nie udało się wczytać próśb. Sprawdź reguły Firestore.</p>`; return; }
-  $('#adminCount').textContent = Sync.pending || '';
+  $('#adminCount').textContent = Sync.codePending || '';
   updateTabBadge();
   if (!list.length) { box.innerHTML = `<p class="muted small">Brak próśb.</p>`; return; }
   const appUrl = location.origin + location.pathname;
@@ -615,6 +618,42 @@ async function copyText(t) {
   catch { prompt('Skopiuj:', t); }
 }
 
+/** Lista kont do akceptacji (panel administratora). */
+function renderAccessList() {
+  const box = $('#accessList');
+  if (!box) return;
+  const list = Sync.accessList;
+  if (!list) { box.innerHTML = `<p class="warn">Nie udało się wczytać kont. Opublikuj aktualne reguły Firestore (firestore.rules).</p>`; return; }
+  const waiting = list.filter(r => r.status === 'pending').length;
+  $('#accessCount').textContent = waiting || '';
+  if (!list.length) { box.innerHTML = `<p class="muted small">Nikt jeszcze nie czeka na akceptację.</p>`; return; }
+  // najpierw oczekujące, potem reszta (najnowsze na górze)
+  const order = { pending: 0, rejected: 1, approved: 2 };
+  const sorted = [...list].sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || b.createdAt - a.createdAt);
+  box.innerHTML = `<ul class="list">${sorted.map(r => {
+    const who = `<b>${esc(r.name || r.email || r.uid)}</b>${r.name && r.email ? `<div class="muted small">${esc(r.email)}</div>` : ''}`;
+    const actions = r.status === 'pending'
+      ? `<div class="btn-row small"><button class="btn primary small" data-acc-ok="${esc(r.uid)}">✔ Akceptuj</button>
+          <button class="btn ghost small" data-acc-no="${esc(r.uid)}">✘ Odrzuć</button></div>`
+      : r.status === 'approved'
+        ? `<div class="small muted">✅ zaakceptowane ${fmtDateTime(r.decidedAt)} <button class="link-btn inline" data-acc-no="${esc(r.uid)}">cofnij</button></div>`
+        : `<div class="small muted">🙁 odrzucone ${fmtDateTime(r.decidedAt)} <button class="link-btn inline" data-acc-ok="${esc(r.uid)}">akceptuj</button></div>`;
+    return `<li class="row req-row ${r.status}"><div class="grow">${who}<div class="small muted">zalogowano ${fmtDateTime(r.createdAt)}</div>${actions}</div></li>`;
+  }).join('')}</ul>`;
+  const byUid = Object.fromEntries(list.map(r => [r.uid, r]));
+  $$('[data-acc-ok]', box).forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { await Sync.decideAccess(byUid[b.dataset.accOk], true); toast('Konto zaakceptowane ✔'); }
+    catch (e) { toast('Błąd: ' + esc(friendlyAuthError(e))); }
+    renderAccessList(); updateTabBadge();
+  }));
+  $$('[data-acc-no]', box).forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('Odebrać / nie przyznać pełnego dostępu temu kontu?')) return;
+    try { await Sync.decideAccess(byUid[b.dataset.accNo], false); } catch (e) { toast('Błąd: ' + esc(friendlyAuthError(e))); }
+    renderAccessList(); updateTabBadge();
+  }));
+}
+
 /** Plakietka z liczbą oczekujących próśb na zakładce Profil (tylko administrator). */
 function updateTabBadge() {
   const tab = $('.tabbar a[data-tab="profil"]');
@@ -645,6 +684,7 @@ function accountCard() {
     body = `
       <div class="account-row"><span class="avatar">${esc((Sync.email || '?')[0].toUpperCase())}</span>
         <div class="grow"><b>${esc(Sync.email)}</b><div class="muted small" id="syncStatus">${st}</div></div></div>
+      ${accessStatusHtml()}
       <div class="muted small uid-row">ID konta: <code>${esc(Sync.user?.id || '')}</code> <button class="link-btn inline" id="copyUid">kopiuj</button>${Sync.admin ? ' · 🛡️ administrator' : ''}</div>
       <div class="btn-row">
         <button class="btn light small" id="syncNow">🔄 Synchronizuj teraz</button>
@@ -671,7 +711,7 @@ function sessionsDone() {
   return Math.max(S.sessionsDone || 0, lessons);
 }
 function loginRequired() {
-  return Sync.enabled && !Sync.loggedIn && sessionsDone() >= FREE_SESSIONS;
+  return Sync.enabled && sessionsDone() >= FREE_SESSIONS && !(Sync.loggedIn && Sync.hasAccess);
 }
 
 /**
@@ -688,6 +728,8 @@ function requireLogin(action) {
   }
   App.pendingAction = action;
   closeModal();
+  // zalogowany, ale konto czeka na akceptację (albo zostało odrzucone)
+  if (Sync.loggedIn) { setTimeout(openAccessGate, 220); return false; }
   setTimeout(() => {
     openModal(`
       <div class="gate-head">🎉</div>
@@ -698,6 +740,38 @@ function requireLogin(action) {
     bindAccount($('#loginBox'));
   }, 220);
   return false;
+}
+
+/* ---------- akceptacja konta przez administratora ---------- */
+function accessGateHtml() {
+  const who = `<p class="muted small">Zalogowano jako <b>${esc(Sync.email)}</b>.</p>`;
+  if (Sync.access === null) return `<div class="gate-head">⏳</div><h2>Sprawdzam konto…</h2>${who}`;
+  if (Sync.access === 'rejected') {
+    return `<div class="gate-head">🙁</div><h2>Konto nie zostało zaakceptowane</h2>${who}
+      <p>Możesz wysłać prośbę ponownie – administrator zobaczy ją na swojej liście.</p>
+      <button class="btn primary wide" id="accessAgain">📨 Poproś ponownie</button>`;
+  }
+  return `<div class="gate-head">⏳</div><h2>Konto czeka na akceptację</h2>${who}
+    <p>Dziękujemy za zalogowanie! Pełny dostęp do lekcji odblokuje administrator. Gdy to zrobi, dostaniesz powiadomienie tutaj, w aplikacji – nauka ruszy od razu.</p>
+    <p class="muted small">Słówka, słownik i Profil są dostępne cały czas.</p>`;
+}
+function openAccessGate() {
+  openModal(`<div id="accessBox">${accessGateHtml()}</div>
+    <button class="btn ghost wide modal-cancel" data-close>Nie teraz</button>`);
+  bindAccessGate();
+}
+const accessBoxOpen = () => !!$('#accessBox') && $('#modal').classList.contains('open');
+function bindAccessGate() {
+  $('#accessAgain')?.addEventListener('click', async e => {
+    e.target.disabled = true;
+    try { await Sync.requestAccessAgain(); toast('Prośba wysłana 📨'); }
+    catch (err) { toast('Nie udało się: ' + esc(friendlyAuthError(err))); e.target.disabled = false; }
+  });
+}
+function refreshAccessGate() {
+  if (!accessBoxOpen()) return;
+  $('#accessBox').innerHTML = accessGateHtml();
+  bindAccessGate();
 }
 
 /** Opcje logowania dla niezalogowanych: Google albo link na e-mail. */
@@ -736,7 +810,20 @@ function refreshLoginBox() {
   return true;
 }
 
+function accessStatusHtml() {
+  if (Sync.admin) return '';
+  const st = {
+    approved: '<div class="access-status ok">✅ Konto zaakceptowane – pełny dostęp</div>',
+    pending: '<div class="access-status wait">⏳ Konto czeka na akceptację administratora</div>',
+    rejected: '<div class="access-status no">🙁 Konto nie zostało zaakceptowane <button class="link-btn inline" id="accessAgainCard">poproś ponownie</button></div>',
+  }[Sync.access];
+  return st || '';
+}
+
 function bindAccount(root) {
+  $('#accessAgainCard', root)?.addEventListener('click', async () => {
+    try { await Sync.requestAccessAgain(); toast('Prośba wysłana 📨'); } catch (err) { toast('Nie udało się: ' + esc(friendlyAuthError(err))); }
+  });
   $('#googleLogin', root)?.addEventListener('click', () => Sync.signInGoogle());
   $('#emailLogin', root)?.addEventListener('submit', async e => {
     e.preventDefault();
@@ -789,11 +876,25 @@ function onSyncChange() {
   renderLoginBanner();
   renderTopbar();
   if (Sync.loggedIn && App.pendingAction) {
-    const act = App.pendingAction;
-    App.pendingAction = null;
-    if (loginBoxOpen()) closeModal();
-    toast('Zalogowano ✔ – kontynuujemy!');
-    setTimeout(act, 250);
+    if (Sync.access === null) {
+      // zalogowano – sprawdzamy jeszcze status konta
+      if (loginBoxOpen()) $('#loginBox').innerHTML = '<p class="muted">✔ Zalogowano. Sprawdzam konto…</p>';
+    } else if (Sync.hasAccess) {
+      const act = App.pendingAction;
+      App.pendingAction = null;
+      const fromLogin = loginBoxOpen();
+      if (fromLogin || accessBoxOpen()) closeModal();
+      if (fromLogin) toast('Zalogowano ✔ – kontynuujemy!');
+      setTimeout(act, 250);
+    } else if (accessBoxOpen()) {
+      refreshAccessGate();
+    } else {
+      // konto czeka na akceptację (lub zostało odrzucone) – pokaż to zamiast okna logowania
+      if ($('#modal').classList.contains('open')) closeModal();
+      setTimeout(openAccessGate, 220);
+    }
+  } else if (accessBoxOpen()) {
+    refreshAccessGate();
   } else if (loginBoxOpen()) {
     if (Sync.loggedIn) { closeModal(); toast('Zalogowano ✔'); }
     else if (!$('#loginBox').contains(document.activeElement)) refreshLoginBox();
@@ -810,7 +911,8 @@ function onSyncChange() {
   const adminChanged = !!$('#adminCard') !== !!Sync.admin;
   if ((changed || adminChanged) && document.body.classList.contains('in-lesson') === false) { App.render(); return; }
   const cnt = $('#adminCount');
-  if (cnt) cnt.textContent = Sync.pending || '';
+  if (cnt) cnt.textContent = Sync.codePending || '';
+  renderAccessList();
   card.outerHTML = accountCard();
   bindAccount($('#accountCard').parentElement);
 }
