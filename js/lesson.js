@@ -290,6 +290,7 @@ const Session = {
     // nic nie zostało rozwiązane (np. pominięto wszystkie ćwiczenia mówienia) – bez nagrody
     if (!this.answered) return this.close(true);
     const S = Storage.state;
+    S.sessionsDone = (S.sessionsDone || 0) + 1;
     const results = Object.values(this.results).filter(r => r.seen);
     results.forEach(r => srsUpdate(r.item.key, !r.wrong));
     const questions = this.queue.filter(e => e.type !== 'intro' && !e.retry).length || 1;

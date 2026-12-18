@@ -89,6 +89,7 @@ function mergeStates(a, b) {
     cats[id] = l ? { best: Math.max(l.best || 0, r.best || 0), plays: Math.max(l.plays || 0, r.plays || 0), learned: !!(l.learned || r.learned) } : r;
   }
   out.categories = cats;
+  out.sessionsDone = Math.max(a.sessionsDone || 0, b.sessionsDone || 0);
 
   out.migratedClassic = !!(a.migratedClassic || b.migratedClassic);
   out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);

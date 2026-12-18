@@ -119,10 +119,12 @@ function onKey(e) {
 function startLesson(id) {
   const lesson = ALL_LESSONS.find(l => l.id === id);
   if (!lesson) return;
+  if (!requireLogin(() => startLesson(id))) return;
   closeModal();
   Session.open(buildLessonSession(lesson), { title: `${COURSE[lesson.unitIndex].title} · ${lesson.title}`, lessonId: id });
 }
 function startPractice(kind) {
+  if (!requireLogin(() => startPractice(kind))) return;
   let items, title, hard = false;
   if (kind === 'due') { items = dueItems(); title = 'Powtórka dnia'; }
   else if (kind === 'mistakes') { items = mistakeItems().slice(0, 15).map(x => x.item); title = 'Ćwiczenie błędów'; hard = true; }
@@ -654,8 +656,52 @@ function accountCard() {
   return `<section class="card" id="accountCard"><h2 class="card-title">☁️ Konto i synchronizacja</h2>${body}</section>`;
 }
 
+/* =========================================================================
+ * BRAMKA LOGOWANIA: pierwsze FREE_SESSIONS lekcji / treningów bez konta,
+ * potem trzeba się zalogować, żeby zacząć kolejną. Przeglądanie słówek
+ * i Profil zostają dostępne. Jeśli nie da się połączyć z serwerem logowania
+ * (brak internetu, zablokowana sieć), nie blokujemy – tylko przypominamy.
+ * ========================================================================= */
+const FREE_SESSIONS = 5;
+
+/** Ile sesji już ukończono (licznik albo – dla starszych danych – liczba ukończonych lekcji). */
+function sessionsDone() {
+  const S = Storage.state;
+  const lessons = Object.values(S.lessons || {}).filter(r => r.done > 0).length;
+  return Math.max(S.sessionsDone || 0, lessons);
+}
+function loginRequired() {
+  return Sync.enabled && !Sync.loggedIn && sessionsDone() >= FREE_SESSIONS;
+}
+
+/**
+ * Wywołaj przed rozpoczęciem nauki. Zwraca true, jeśli można zaczynać.
+ * W przeciwnym razie pokazuje okno logowania i zapamiętuje akcję,
+ * którą wykona automatycznie po zalogowaniu.
+ */
+function requireLogin(action) {
+  if (!loginRequired()) return true;
+  // serwer logowania niedostępny – nie zamykaj drogi do nauki
+  if (!navigator.onLine || (Sync.ready && !Sync.connected)) {
+    if (!App.loginNagShown) { App.loginNagShown = true; toast('Zaloguj się, gdy będziesz online – zapiszemy Twój postęp.'); }
+    return true;
+  }
+  App.pendingAction = action;
+  closeModal();
+  setTimeout(() => {
+    openModal(`
+      <div class="gate-head">🎉</div>
+      <h2>Masz już za sobą ${sessionsDone()} ${plural(sessionsDone(), 'lekcję', 'lekcje', 'lekcji')}!</h2>
+      <p>Aby uczyć się dalej, <b>zaloguj się</b> – to nic nie kosztuje. Twój dotychczasowy postęp zapiszemy na koncie i będzie dostępny na każdym urządzeniu.</p>
+      <div id="loginBox" data-intro="0">${loginOptionsHtml(false)}</div>
+      <button class="btn ghost wide modal-cancel" data-close>Nie teraz</button>`);
+    bindAccount($('#loginBox'));
+  }, 220);
+  return false;
+}
+
 /** Opcje logowania dla niezalogowanych: Google albo link na e-mail. */
-function loginOptionsHtml() {
+function loginOptionsHtml(withIntro = true) {
   if (!Sync.ready) return `<p class="muted">Łączenie z serwerem…</p>`;
   if (App.linkSentTo) {
     return `
@@ -664,7 +710,7 @@ function loginOptionsHtml() {
       <button class="btn ghost small" id="changeEmail">Zmień adres e-mail</button>`;
   }
   return `
-      <p class="muted small">Zaloguj się, aby zapisywać postęp w chmurze i uczyć się na telefonie i komputerze. Twój obecny postęp zostanie zachowany.</p>
+      ${withIntro ? '<p class="muted small">Zaloguj się, aby zapisywać postęp w chmurze i uczyć się na telefonie i komputerze. Twój obecny postęp zostanie zachowany.</p>' : ''}
       <button class="btn light wide google-btn" id="googleLogin"><span class="g-logo" aria-hidden="true">G</span> Zaloguj przez Google</button>
       <div class="or"><span>lub link na e-mail (bez hasła)</span></div>
       <form id="emailLogin" class="email-row">
@@ -679,11 +725,13 @@ function openLoginModal() {
     <button class="btn ghost wide modal-cancel" data-close>Anuluj</button>`);
   bindAccount($('#loginBox'));
 }
+/** Czy okno logowania jest właśnie otwarte (zamknięte okno zostaje chwilę w stronie). */
+const loginBoxOpen = () => !!$('#loginBox') && $('#modal').classList.contains('open');
 /** Odświeża treść okna logowania (np. po wysłaniu linku albo po połączeniu z serwerem). */
 function refreshLoginBox() {
   const box = $('#loginBox');
-  if (!box) return false;
-  box.innerHTML = loginOptionsHtml();
+  if (!box || !loginBoxOpen()) return false;
+  box.innerHTML = loginOptionsHtml(box.dataset.intro !== '0');
   bindAccount(box);
   return true;
 }
@@ -740,7 +788,13 @@ let wasLoggedIn = null;
 function onSyncChange() {
   renderLoginBanner();
   renderTopbar();
-  if ($('#loginBox')) {
+  if (Sync.loggedIn && App.pendingAction) {
+    const act = App.pendingAction;
+    App.pendingAction = null;
+    if (loginBoxOpen()) closeModal();
+    toast('Zalogowano ✔ – kontynuujemy!');
+    setTimeout(act, 250);
+  } else if (loginBoxOpen()) {
     if (Sync.loggedIn) { closeModal(); toast('Zalogowano ✔'); }
     else if (!$('#loginBox').contains(document.activeElement)) refreshLoginBox();
   }
