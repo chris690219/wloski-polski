@@ -17,6 +17,11 @@ function emojiCount(s) {
   try { return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].length; } catch { return 1; }
 }
 
+/** „18 zwrotów” / „12 słów” – z poprawną polską odmianą. */
+const catCount = c => c.items.length + ' ' + (c.phrases
+  ? plural(c.items.length, 'zwrot', 'zwroty', 'zwrotów')
+  : plural(c.items.length, 'słowo', 'słowa', 'słów'));
+
 const catStats = id => (Storage.state.categories || {})[id] || { best: 0, plays: 0, learned: false };
 
 /* ---------- widok kafelków ---------- */
@@ -28,7 +33,7 @@ Views.kategorie = function () {
       <button class="cat-tile" data-cat="${c.id}" style="--uc:${c.color}">
         <span class="cat-icon">${c.icon}</span>
         <b>${esc(c.title)}</b>
-        <small>${c.items.length} słów</small>
+        <small>${catCount(c)}</small>
         <span class="cat-bar"><i style="width:${st.best}%"></i></span>
         ${badge ? `<span class="cat-badge">${badge}</span>` : ''}
       </button>`;
@@ -48,11 +53,11 @@ function openCategorySheet(id) {
   openModal(`
     <div class="cat-sheet-head" style="--uc:${c.color}"><span>${c.icon}</span><div>
       <h2>${esc(c.title)}</h2>
-      <div class="muted small">${c.items.length} słów${st.plays ? ` · najlepszy wynik ${st.best}%` : ''}</div></div></div>
+      <div class="muted small">${catCount(c)}${st.plays ? ` · najlepszy wynik ${st.best}%` : ''}</div></div></div>
     <div class="cat-preview">${c.items.map(i => picHtml(c, i, 'mini')).join('')}</div>
     <div class="cat-actions">
-      <button class="cat-action learn" data-mode="learn"><span>📖</span><b>Ucz się</b><small>obrazek + słowo</small></button>
-      <button class="cat-action train" data-mode="train"><span>✍️</span><b>Trenuj</b><small>wpisz nazwę obrazka</small></button>
+      <button class="cat-action learn" data-mode="learn"><span>📖</span><b>Ucz się</b><small>${c.phrases ? 'obrazek + zwrot' : 'obrazek + słowo'}</small></button>
+      <button class="cat-action train" data-mode="train"><span>✍️</span><b>Trenuj</b><small>${c.phrases ? 'powiedz to po włosku' : 'wpisz nazwę obrazka'}</small></button>
     </div>
     <button class="btn ghost wide" data-close>Zamknij</button>`);
   $$('[data-mode]', $('#modalSheet')).forEach(b => b.addEventListener('click', () => {
@@ -103,8 +108,8 @@ const Cards = {
     $('#cardsBody').innerHTML = `
       <div class="ex learn-card ${dir > 0 ? 'from-right' : dir < 0 ? 'from-left' : ''}">
         ${picHtml(c, item, 'big pop')}
-        <div class="learn-it">${speakBtn(item.it, 'big')}<span lang="it">${esc(mainVariant(item.it))}</span></div>
-        <div class="learn-pl">${esc(item.pl.split('/').join(' · '))}</div>
+        <div class="learn-it ${c.phrases ? 'phrase' : ''}">${speakBtn(item.it, 'big')}<span lang="it">${esc(mainVariant(item.it))}</span></div>
+        <div class="learn-pl">${esc(c.phrases ? mainVariant(item.pl) : item.pl.split('/').join(' · '))}</div>
         <div class="learn-hint muted small">Przesuń palcem lub użyj strzałek ← →</div>
       </div>`;
     maybeAutoplay(item.it);
@@ -151,8 +156,9 @@ const Cards = {
     this.checked = false;
     $('#cardsBody').innerHTML = `
       <div class="ex train-card">
-        <div class="ex-kind">${q.retry ? '🔁 Jeszcze raz: ' : ''}Co to jest? ${micAvailable() ? 'Napisz lub powiedz po włosku' : 'Napisz po włosku'}</div>
-        ${picHtml(this.cat, q.item, 'big pop')}
+        <div class="ex-kind">${q.retry ? '🔁 Jeszcze raz: ' : ''}${this.cat.phrases ? 'Jak to powiedzieć po włosku?' : `Co to jest? ${micAvailable() ? 'Napisz lub powiedz po włosku' : 'Napisz po włosku'}`}</div>
+        ${picHtml(this.cat, q.item, this.cat.phrases ? 'pop' : 'big pop')}
+        ${this.cat.phrases ? `<div class="prompt sentence phrase-pl">${esc(mainVariant(q.item.pl))}</div>` : ''}
         <div class="hint-line" id="hintLine" aria-live="polite"></div>
       </div>`;
     const ta = answerInput($('#cardsBody .ex'), { setReady: v => { $('#cCheck').disabled = !v; }, primary: () => this.primary() }, 'it', { targets: [q.item.it] });
@@ -173,6 +179,14 @@ const Cards = {
     const q = this.cur;
     const word = mainVariant(q.item.it);
     q.hints++;
+    if (this.cat.phrases) {
+      // odsłaniaj po jednym słowie: „Il conto, ___ ______.”
+      let n = 0;
+      const out = word.replace(/[\p{L}']+/gu, w => (n++ < q.hints ? w : '_'.repeat(w.length)));
+      $('#hintLine').textContent = out;
+      if (n <= q.hints) $('#cHint').disabled = true;
+      return;
+    }
     let shown = 0;
     const out = word.replace(/[^\s']/g, (ch, i) => {
       const art = /^(il|lo|la|i|gli|le|l)$/.test(word.slice(0, word.search(/[\s']|$/)));
@@ -189,7 +203,7 @@ const Cards = {
     const v = this.input.value.trim();
     if (!v) return;
     // odpowiedź powiedziana do mikrofonu – ocena łagodniejsza, jak w ćwiczeniach mówienia
-    const sp = spokenCheck(this.input, [this.cur.item.it]);
+    const sp = spokenCheck(this.input, [this.cur.item.it], this.cat.phrases ? 0.72 : 0.8);
     if (sp) return this.answer(sp.ok, false, sp.ok ? sp.note : `🎤 Usłyszałem: „${esc(sp.heard)}”`);
     const res = checkAnswer(v, [this.cur.item.it], { italian: true });
     this.answer(res.ok, false, res.note);
