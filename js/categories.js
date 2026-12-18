@@ -18,6 +18,10 @@ const CATEGORIES_RAW = [
     ['dodici', 'dwanaście', '12'], ['tredici', 'trzynaście', '13'], ['quattordici', 'czternaście', '14'],
     ['quindici', 'piętnaście', '15'], ['sedici', 'szesnaście', '16'], ['diciassette', 'siedemnaście', '17'],
     ['diciotto', 'osiemnaście', '18'], ['diciannove', 'dziewiętnaście', '19'], ['venti', 'dwadzieścia', '20'],
+    ['trenta', 'trzydzieści', '30'], ['quaranta', 'czterdzieści', '40'], ['cinquanta', 'pięćdziesiąt', '50'],
+    ['sessanta', 'sześćdziesiąt', '60'], ['settanta', 'siedemdziesiąt', '70'], ['ottanta', 'osiemdziesiąt', '80'],
+    ['novanta', 'dziewięćdziesiąt', '90'], ['cento', 'sto', '100'], ['mille', 'tysiąc', '1000'],
+    ['un milione', 'milion', '1000000'],
   ] },
   { id: 'kolory', title: 'Kolory', icon: '🎨', color: '#e0457b', kind: 'color', items: [
     ['rosso', 'czerwony', '#d62828'], ['arancione', 'pomarańczowy', '#f77f00'], ['giallo', 'żółty', '#fcbf49'],
