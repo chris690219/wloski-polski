@@ -422,9 +422,17 @@ const Recog = {
 };
 
 /** Podobieństwo wypowiedzi do wzorca 0..1 (bez akcentów, rodzajników, interpunkcji; cyfry → słowa). */
-const NUM_WORDS = { 0: 'zero', 1: 'uno', 2: 'due', 3: 'tre', 4: 'quattro', 5: 'cinque', 6: 'sei', 7: 'sette', 8: 'otto', 9: 'nove', 10: 'dieci', 20: 'venti', 30: 'trenta', 50: 'cinquanta', 100: 'cento', 1000: 'mille' };
+// rozpoznawanie mowy często zwraca liczby jako cyfry („40”, „1.000.000”)
+const NUM_WORDS = {
+  0: 'zero', 1: 'uno', 2: 'due', 3: 'tre', 4: 'quattro', 5: 'cinque', 6: 'sei', 7: 'sette', 8: 'otto', 9: 'nove', 10: 'dieci',
+  11: 'undici', 12: 'dodici', 13: 'tredici', 14: 'quattordici', 15: 'quindici', 16: 'sedici', 17: 'diciassette',
+  18: 'diciotto', 19: 'diciannove', 20: 'venti', 30: 'trenta', 40: 'quaranta', 50: 'cinquanta', 60: 'sessanta',
+  70: 'settanta', 80: 'ottanta', 90: 'novanta', 100: 'cento', 1000: 'mille', 1000000: 'un milione',
+};
 function speechSimilarity(heard, target) {
-  const prep = s => normLoose(String(s).replace(/\d+/g, n => NUM_WORDS[+n] ?? n)).replace(/\s+/g, ' ').trim();
+  const prep = s => normLoose(String(s)
+    .replace(/(\d)[.\s\u00a0\u202f](?=\d{3}(\D|$))/g, '$1')   // 1.000.000 / 1 000 000 → 1000000
+    .replace(/\d+/g, n => NUM_WORDS[+n] ?? n)).replace(/\s+/g, ' ').trim();
   const h = prep(heard);
   let best = 0;
   for (const v of variants(target)) {

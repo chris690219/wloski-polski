@@ -5,7 +5,12 @@
 
 /** Obrazek słowa: emoji, cyfra albo kolorowa plama. */
 function picHtml(cat, item, extra = '') {
-  if (cat.kind === 'number') return `<div class="pic pic-num ${extra}" style="--uc:${cat.color}">${esc(item.pic)}</div>`;
+  if (cat.kind === 'number') {
+    // duże liczby po polsku ze spacjami (1 000 000) i mniejszą czcionką, żeby zmieściły się w kafelku
+    const txt = /^\d+$/.test(item.pic) ? Number(item.pic).toLocaleString('pl-PL') : item.pic;
+    const size = txt.length >= 7 ? 'num-xl' : txt.length >= 4 ? 'num-l' : txt.length === 3 ? 'num-m' : '';
+    return `<div class="pic pic-num ${size} ${extra}" style="--uc:${cat.color}">${esc(txt)}</div>`;
+  }
   if (cat.kind === 'color') return `<div class="pic pic-color ${extra}" style="--c:${item.pic}" role="img" aria-label="kolor"></div>`;
   // kilka emoji obok siebie (np. 👨👩👧) rysujemy mniejsze, żeby zmieściły się w karcie
   const n = emojiCount(item.pic);

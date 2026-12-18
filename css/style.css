@@ -654,3 +654,14 @@ textarea.answer { resize: none; font-size: 1.2rem; min-height: 96px; background:
 .access-status.no { background: var(--red-soft); color: var(--red); }
 #accessBox h2 { text-align: center; }
 .count:empty { display: none; }
+
+/* ---------- duże liczby w kategorii Liczby ---------- */
+.pic.big.pic-num.num-m { font-size: 4.4rem; }
+.pic.big.pic-num.num-l { font-size: 3.4rem; width: 200px; }
+.pic.big.pic-num.num-xl { font-size: 2.6rem; width: 250px; white-space: nowrap; }
+.pic.mini.pic-num.num-m, .pic.mini.pic-num.num-l, .pic.mini.pic-num.num-xl { width: auto; padding: 0 6px; font-size: .8rem; white-space: nowrap; }
+@media (max-width: 520px) {
+  .pic.big.pic-num.num-m { font-size: 3.8rem; }
+  .pic.big.pic-num.num-l { font-size: 3rem; width: 180px; }
+  .pic.big.pic-num.num-xl { font-size: 2.2rem; width: 230px; }
+}
