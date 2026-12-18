@@ -151,11 +151,11 @@ const Cards = {
     this.checked = false;
     $('#cardsBody').innerHTML = `
       <div class="ex train-card">
-        <div class="ex-kind">${q.retry ? '🔁 Jeszcze raz: ' : ''}Co to jest? Napisz po włosku</div>
+        <div class="ex-kind">${q.retry ? '🔁 Jeszcze raz: ' : ''}Co to jest? ${micAvailable() ? 'Napisz lub powiedz po włosku' : 'Napisz po włosku'}</div>
         ${picHtml(this.cat, q.item, 'big pop')}
         <div class="hint-line" id="hintLine" aria-live="polite"></div>
       </div>`;
-    const ta = answerInput($('#cardsBody .ex'), { setReady: v => { $('#cCheck').disabled = !v; }, primary: () => this.primary() }, 'it');
+    const ta = answerInput($('#cardsBody .ex'), { setReady: v => { $('#cCheck').disabled = !v; }, primary: () => this.primary() }, 'it', { targets: [q.item.it] });
     this.input = ta;
     this.foot(`
       <div id="cFeedback" class="feedback" aria-live="polite"></div>
@@ -188,6 +188,9 @@ const Cards = {
     if (this.checked) return this.nextTrain();
     const v = this.input.value.trim();
     if (!v) return;
+    // odpowiedź powiedziana do mikrofonu – ocena łagodniejsza, jak w ćwiczeniach mówienia
+    const sp = spokenCheck(this.input, [this.cur.item.it]);
+    if (sp) return this.answer(sp.ok, false, sp.ok ? sp.note : `🎤 Usłyszałem: „${esc(sp.heard)}”`);
     const res = checkAnswer(v, [this.cur.item.it], { italian: true });
     this.answer(res.ok, false, res.note);
   },
@@ -209,7 +212,7 @@ const Cards = {
       Sfx.play('bad');
       $('#cardsFoot').classList.add('bad');
       fb.innerHTML = `<div class="fb-title">${skipped ? 'To jest:' : '✘ Poprawna odpowiedź:'}</div>
-        <div class="fb-answer">${esc(mainVariant(item.it))} — ${esc(mainVariant(item.pl))}</div>`;
+        <div class="fb-answer">${esc(mainVariant(item.it))} — ${esc(mainVariant(item.pl))}</div>${note ? `<div class="fb-note">${note}</div>` : ''}`;
       this.queue.push({ item, retry: true });
     }
     Speech.speak(mainVariant(item.it));

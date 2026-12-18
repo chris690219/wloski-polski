@@ -12,6 +12,7 @@ Darmowa aplikacja do nauki włoskiego dla Polaków, w stylu Duolingo. Działa w 
 - **8 typów ćwiczeń**: nowe słowo, wybór odpowiedzi (IT→PL i PL→IT), łączenie par, pisanie tłumaczenia, dyktando (słuchanie), układanie zdania z kafelków, układanie zdania ze słuchu, wybór tłumaczenia zdania.
 - **Wymowa włoska** przez wbudowaną w przeglądarkę syntezę mowy, także w wolnym tempie 🐢.
 - **Ćwiczenia mówienia 🎤**: powiedz słowo lub zdanie na głos, a przeglądarka sprawdzi wymowę. Działa w Chrome, Edge i Safari (wymaga internetu i zgody na mikrofon). Można je wyłączyć w ustawieniach albo pominąć na 15 minut przyciskiem „Nie mogę teraz mówić”.
+- **Odpowiedź głosem**: wszędzie, gdzie wpisuje się słowo po włosku (pisanie w lekcjach, dyktando, trening kategorii), obok pola jest przycisk 🎤. Usłyszany tekst trafia do pola i od razu jest sprawdzany; brak rodzajnika czy akcentu nie jest błędem. Można też poprawić tekst ręcznie i sprawdzić go jak zwykłą odpowiedź.
 - **Konta i synchronizacja ☁️** (opcjonalnie, przez Firebase): logowanie kontem Google lub linkiem z e-maila. Postęp synchronizuje się między telefonem a komputerem, a nauka bez internetu dalej działa.
 - **Wyrozumiałe sprawdzanie**: brak akcentu, brak polskiego znaku, brak rodzajnika lub drobna literówka nie są liczone jako błąd, ale aplikacja o nich przypomina.
 - **Powtórki z odstępami (system Leitnera)**: słowa wracają wtedy, gdy zaczynasz je zapominać. Do tego lista błędów, trening najsłabszych słów i trening słuchu.

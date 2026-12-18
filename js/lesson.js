@@ -347,13 +347,28 @@ function maybeAutoplay(text) {
 const ACCENTS = ['à', 'è', 'é', 'ì', 'ò', 'ù'];
 const PL_CHARS = ['ą', 'ć', 'ę', 'ł', 'ń', 'ó', 'ś', 'ź', 'ż'];
 
-function answerInput(body, session, lang) {
+/** Czy pod polem odpowiedzi pokazać mikrofon (odpowiedź głosem po włosku). */
+const micAvailable = () => Recog.supported && Storage.state.settings.speak !== false;
+
+/**
+ * Pole odpowiedzi z paskiem znaków i – dla odpowiedzi po włosku – przyciskiem 🎤.
+ * opts.targets: poprawne odpowiedzi; służą do wyboru najlepszej wersji spośród
+ * kilku, które zwróci rozpoznawanie mowy. Wynik mówienia trafia do ta.spoken.
+ */
+function answerInput(body, session, lang, opts = {}) {
   const chars = lang === 'it' ? ACCENTS : PL_CHARS;
+  const mic = lang === 'it' && micAvailable();
   body.insertAdjacentHTML('beforeend', `
     <textarea class="answer" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"
-      placeholder="${lang === 'it' ? 'Napisz po włosku…' : 'Napisz po polsku…'}" lang="${lang === 'it' ? 'it' : 'pl'}"></textarea>
-    <div class="charbar">${chars.map(c => `<button class="char" tabindex="-1">${c}</button>`).join('')}</div>`);
+      placeholder="${lang === 'it' ? (mic ? 'Napisz lub powiedz po włosku…' : 'Napisz po włosku…') : 'Napisz po polsku…'}" lang="${lang === 'it' ? 'it' : 'pl'}"></textarea>
+    <div class="charbar">${chars.map(c => `<button class="char" tabindex="-1">${c}</button>`).join('')}
+      ${mic ? `<button class="mic-inline" type="button" aria-label="Powiedz odpowiedź">🎤</button>` : ''}</div>
+    ${mic ? `<div class="mic-status" aria-live="polite"></div>` : ''}`);
   const ta = $('.answer', body);
+  ta.spoken = null;
+  // ręczna zmiana tekstu = odpowiedź pisana, nie mówiona
+  ta.addEventListener('input', e => { if (e.isTrusted) ta.spoken = null; });
+  if (mic) bindMicButton(body, ta, session, opts.targets || []);
   ta.addEventListener('input', () => session.setReady(ta.value.trim().length > 0));
   ta.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); session.primary(); }
@@ -368,6 +383,58 @@ function answerInput(body, session, lang) {
   // na telefonie nie otwieraj klawiatury od razu – zasłania treść
   if (window.matchMedia('(pointer: fine)').matches) setTimeout(() => ta.focus(), 50);
   return ta;
+}
+
+/** Przycisk 🎤 pod polem odpowiedzi: słucha, wpisuje usłyszany tekst i od razu sprawdza. */
+function bindMicButton(body, ta, session, targets) {
+  const btn = $('.mic-inline', body), status = $('.mic-status', body);
+  let listening = null;
+  const stop = () => { listening?.stop(); listening = null; btn.classList.remove('listening'); };
+  btn.addEventListener('click', () => {
+    if (ta.readOnly) return;
+    if (listening) { stop(); status.textContent = ''; return; }
+    if (Speech.supported) speechSynthesis.cancel();
+    btn.classList.add('listening');
+    status.textContent = 'Słucham… powiedz odpowiedź po włosku';
+    listening = Recog.listen({
+      onInterim: t => { status.textContent = '🎤 ' + t; },
+      onFinal: alts => {
+        stop();
+        // spośród wersji z rozpoznawania wybierz najbliższą poprawnej odpowiedzi
+        const scored = alts.map(a => ({ a, s: Math.max(0, ...targets.map(t => speechSimilarity(a, t))) }))
+          .sort((x, y) => y.s - x.s);
+        const best = scored[0];
+        if (!best) return;
+        ta.value = best.a;
+        ta.dispatchEvent(new Event('input'));
+        ta.spoken = { text: best.a, score: best.s };
+        status.textContent = '';
+        session.setReady(true);
+        session.primary();
+      },
+      onError: err => {
+        stop();
+        status.textContent = err === 'not-allowed' || err === 'service-not-allowed'
+          ? 'Brak dostępu do mikrofonu – zezwól na niego w przeglądarce.'
+          : err === 'network' ? 'Rozpoznawanie mowy wymaga internetu.'
+          : err === 'aborted' ? '' : 'Nic nie usłyszałem – spróbuj jeszcze raz.';
+      },
+    });
+  });
+  // zatrzymaj nasłuch, gdy ćwiczenie zniknie z ekranu
+  const obs = new MutationObserver(() => { if (!document.body.contains(btn)) { stop(); obs.disconnect(); } });
+  obs.observe(document.body, { childList: true, subtree: true });
+}
+
+/**
+ * Ocena odpowiedzi powiedzianej do mikrofonu: łagodniejsza niż pisanie
+ * (rozpoznawanie mowy gubi rodzajniki i akcenty). Zwraca null, jeśli odpowiedź była pisana.
+ */
+function spokenCheck(ta, targets) {
+  const sp = ta.spoken;
+  if (!sp || sp.text !== ta.value) return null;
+  const ok = sp.score >= 0.8;
+  return { ok, note: ok ? `🎤 Usłyszałem: „${esc(sp.text)}”` : '', heard: sp.text };
 }
 
 const Exercises = {
@@ -437,13 +504,16 @@ const Exercises = {
           <div class="prompt">${plit ? '' : speakBtn(q)}<span ${plit ? '' : 'lang="it"'}>${esc(plit ? q.split('/').join(' / ') : mainVariant(q))}</span></div>
         </div>`;
       if (!plit) maybeAutoplay(q);
-      ex.input = answerInput(body.firstElementChild, session, plit ? 'it' : 'pl');
+      ex.input = answerInput(body.firstElementChild, session, plit ? 'it' : 'pl', { targets: ex.targets });
     },
     check(ex) {
       const plit = ex.dir === 'pl-it';
       ex.input.readOnly = true;
+      const correct = mainVariant(plit ? ex.item.it : ex.item.pl);
+      const sp = plit && spokenCheck(ex.input, ex.targets);
+      if (sp) return { ...sp, correct: sp.ok ? correct : `${correct} (usłyszałem: „${sp.heard}”)` };
       const res = checkAnswer(ex.input.value, ex.targets, { italian: plit });
-      return { ...res, correct: mainVariant(plit ? ex.item.it : ex.item.pl) };
+      return { ...res, correct };
     },
     correctText: ex => mainVariant(ex.dir === 'pl-it' ? ex.item.it : ex.item.pl),
   },
@@ -462,12 +532,15 @@ const Exercises = {
       $('.listen-big', body).addEventListener('click', () => say());
       $('.listen-slow', body).addEventListener('click', () => say(0.55));
       setTimeout(() => say(), 300);
-      ex.input = answerInput(body.firstElementChild, session, 'it');
+      ex.input = answerInput(body.firstElementChild, session, 'it', { targets: [ex.item.it] });
     },
     check(ex) {
       ex.input.readOnly = true;
+      const correct = `${mainVariant(ex.item.it)} — ${mainVariant(ex.item.pl)}`;
+      const sp = spokenCheck(ex.input, [ex.item.it]);
+      if (sp) return { ...sp, correct: sp.ok ? correct : `${correct} (usłyszałem: „${sp.heard}”)` };
       const res = checkAnswer(ex.input.value, [ex.item.it], { italian: true });
-      return { ...res, correct: `${mainVariant(ex.item.it)} — ${mainVariant(ex.item.pl)}` };
+      return { ...res, correct };
     },
     correctText: ex => `${mainVariant(ex.item.it)} — ${mainVariant(ex.item.pl)}`,
   },
