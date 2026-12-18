@@ -430,10 +430,10 @@ function bindMicButton(body, ta, session, targets) {
  * Ocena odpowiedzi powiedzianej do mikrofonu: łagodniejsza niż pisanie
  * (rozpoznawanie mowy gubi rodzajniki i akcenty). Zwraca null, jeśli odpowiedź była pisana.
  */
-function spokenCheck(ta, targets) {
+function spokenCheck(ta, targets, minScore = 0.8) {
   const sp = ta.spoken;
   if (!sp || sp.text !== ta.value) return null;
-  const ok = sp.score >= 0.8;
+  const ok = sp.score >= minScore;
   return { ok, note: ok ? `🎤 Usłyszałem: „${esc(sp.text)}”` : '', heard: sp.text };
 }
 
