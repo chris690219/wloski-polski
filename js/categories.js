@@ -46,6 +46,12 @@ const CATEGORIES_RAW = [
     ['la tigre', 'tygrys', '🐯'], ["l'elefante", 'słoń', '🐘'], ['la scimmia', 'małpa', '🐒'], ['la volpe', 'lis', '🦊'],
     ['il lupo', 'wilk', '🐺'], ['la gallina', 'kura', '🐔'], ["l'ape", 'pszczoła', '🐝'], ['la farfalla', 'motyl', '🦋'],
   ] },
+  { id: 'rodzina', title: 'Rodzina', icon: '👶', color: '#d6456b', kind: 'emoji', items: [
+    ['la famiglia', 'rodzina', '👨👩👧'], ['la mamma', 'mama', '👩'], ['il papà', 'tata', '👨'], ['la nonna', 'babcia', '👵'],
+    ['il nonno', 'dziadek', '👴'], ['il neonato', 'niemowlę/noworodek', '👶'], ['il ragazzo', 'chłopiec/chłopak', '👦'], ['la ragazza', 'dziewczynka/dziewczyna', '👧'],
+    ['i fratelli', 'rodzeństwo/bracia', '👦👧'], ['la coppia', 'para', '👫'], ['lo sposo', 'pan młody', '🤵'], ['la sposa', 'panna młoda', '👰'],
+    ['incinta', 'w ciąży', '🤰'],
+  ] },
   { id: 'jedzenie', title: 'Jedzenie i napoje', icon: '🍝', color: '#c2410c', kind: 'emoji', items: [
     ['il pane', 'chleb', '🍞'], ['il formaggio', 'ser', '🧀'], ["l'uovo", 'jajko', '🥚'], ['la pizza', 'pizza', '🍕'],
     ['la pasta', 'makaron', '🍝'], ['il gelato', 'lody', '🍦'], ['la torta', 'tort/ciasto', '🎂'], ['il cornetto', 'rogalik/croissant', '🥐'],
@@ -95,11 +101,17 @@ const CATEGORIES_RAW = [
     ['il museo', 'muzeum', '🏛️'], ['il parco', 'park', '🏞️'], ['la fontana', 'fontanna', '⛲'], ['il ponte', 'most', '🌉'],
     ['la farmacia', 'apteka', '💊'], ['il semaforo', 'światła/sygnalizacja świetlna', '🚦'],
   ] },
-  { id: 'natura', title: 'Pogoda i natura', icon: '🌤️', color: '#0086c9', kind: 'emoji', items: [
-    ['il sole', 'słońce', '☀️'], ['la luna', 'księżyc', '🌙'], ['la stella', 'gwiazda', '⭐'], ['la pioggia', 'deszcz', '🌧️'],
-    ['la neve', 'śnieg', '❄️'], ['la nuvola', 'chmura', '☁️'], ['il vento', 'wiatr', '💨'], ["l'arcobaleno", 'tęcza', '🌈'],
-    ['il fulmine', 'piorun/błyskawica', '⚡'], ['il fiore', 'kwiat', '🌸'], ["l'albero", 'drzewo', '🌳'], ['il mare', 'morze', '🌊'],
-    ['la montagna', 'góra', '⛰️'], ['il fuoco', 'ogień', '🔥'],
+  { id: 'pogoda', title: 'Pogoda', icon: '🌦️', color: '#0086c9', kind: 'emoji', items: [
+    ['il sole', 'słońce', '☀️'], ['la pioggia', 'deszcz', '🌧️'], ['la neve', 'śnieg', '❄️'], ['la nuvola', 'chmura', '☁️'],
+    ['il vento', 'wiatr', '💨'], ["l'arcobaleno", 'tęcza', '🌈'], ['il fulmine', 'piorun/błyskawica', '⚡'], ['il temporale', 'burza', '⛈️'],
+    ['la nebbia', 'mgła', '🌫️'], ['il ghiaccio', 'lód', '🧊'], ['il caldo', 'upał/gorąco', '🥵'], ['il freddo', 'zimno/mróz', '🥶'],
+    ['il tornado', 'tornado/trąba powietrzna', '🌪️'], ['il termometro', 'termometr', '🌡️'], ['il pupazzo di neve', 'bałwan', '⛄'],
+  ] },
+  { id: 'natura', title: 'Natura', icon: '🌳', color: '#16a34a', kind: 'emoji', items: [
+    ['la luna', 'księżyc', '🌙'], ['la stella', 'gwiazda', '⭐'], ['la terra', 'Ziemia/ziemia', '🌍'], ['il fiore', 'kwiat', '🌸'],
+    ["l'albero", 'drzewo', '🌳'], ['la foglia', 'liść', '🍁'], ['il cactus', 'kaktus', '🌵'], ['il mare', 'morze', '🌊'],
+    ['la montagna', 'góra', '⛰️'], ['il vulcano', 'wulkan', '🌋'], ["l'isola", 'wyspa', '🏝️'], ['il deserto', 'pustynia', '🏜️'],
+    ['la roccia', 'skała/kamień', '🪨'], ['il fuoco', 'ogień', '🔥'],
   ] },
   { id: 'zawody', title: 'Zawody', icon: '👨‍🍳', color: '#344054', kind: 'emoji', items: [
     ['il medico', 'lekarz', '👨‍⚕️'], ['il cuoco', 'kucharz', '👨‍🍳'], ['il poliziotto', 'policjant', '👮'], ['il pompiere', 'strażak', '👨‍🚒'],
@@ -115,6 +127,12 @@ const CATEGORIES_RAW = [
     ['la penna', 'długopis', '🖊️'], ['la matita', 'ołówek', '✏️'], ['il libro', 'książka', '📕'], ['il quaderno', 'zeszyt', '📓'],
     ['le forbici', 'nożyczki', '✂️'], ['lo zaino', 'plecak', '🎒'], ['il righello', 'linijka', '📏'], ['la lettera', 'list', '✉️'],
     ['il calendario', 'kalendarz', '📅'], ['la mappa', 'mapa', '🗺️'], ['la puntina', 'pinezka', '📌'], ['il pennello', 'pędzel', '🖌️'],
+  ] },
+  { id: 'swieta', title: 'Święta i uroczystości', icon: '🎄', color: '#b42318', kind: 'emoji', items: [
+    ['il Natale', 'Boże Narodzenie', '🎄'], ['Babbo Natale', 'Święty Mikołaj/Mikołaj', '🎅'], ['il regalo', 'prezent', '🎁'], ['la candela', 'świeca/świeczka', '🕯️'],
+    ["l'angelo", 'anioł', '👼'], ['la campana', 'dzwon/dzwonek', '🔔'], ['la Pasqua', 'Wielkanoc', '🐣'], ['il compleanno', 'urodziny', '🎂'],
+    ['il palloncino', 'balon/balonik', '🎈'], ['la festa', 'impreza/przyjęcie', '🎉'], ["i fuochi d'artificio", 'fajerwerki/sztuczne ognie', '🎆'], ['il brindisi', 'toast', '🥂'],
+    ['il biglietto di auguri', 'kartka z życzeniami', '💌'], ['la maschera', 'maska', '🎭'], ['la zucca', 'dynia', '🎃'],
   ] },
   { id: 'muzyka', title: 'Muzyka', icon: '🎸', color: '#7a2e98', kind: 'emoji', items: [
     ['la chitarra', 'gitara', '🎸'], ['il pianoforte', 'fortepian/pianino', '🎹'], ['il violino', 'skrzypce', '🎻'], ['la batteria', 'perkusja', '🥁'],
