@@ -16,6 +16,10 @@ Darmowa aplikacja do nauki włoskiego dla Polaków, w stylu Duolingo. Działa w 
 - **Wyrozumiałe sprawdzanie**: brak akcentu, brak polskiego znaku, brak rodzajnika lub drobna literówka nie są liczone jako błąd, ale aplikacja o nich przypomina.
 - **Powtórki z odstępami (system Leitnera)**: słowa wracają wtedy, gdy zaczynasz je zapominać. Do tego lista błędów, trening najsłabszych słów i trening słuchu.
 - **Motywacja**: XP, dzienny cel, seria dni 🔥 oraz wykres z ostatnich 7 dni.
+- **Kategorie obrazkowe 🎴**: 14 kafelków (liczby, kolory, owoce, warzywa, zwierzęta, jedzenie, ubrania, ciało, dom, transport, natura, zawody, sport, szkoła), około 200 słów.
+  - **Ucz się**: karta z obrazkiem, włoskim słowem (czytanym na głos) i tłumaczeniem; przewijanie przyciskami, gestem lub strzałkami.
+  - **Trenuj**: obrazek wyskakuje na ekran, a Ty wpisujesz jego nazwę po włosku. Jest podpowiedź (kolejne litery), a błędne odpowiedzi wracają na koniec.
+  - Wynik i najlepszy rezultat widać na kafelku; synchronizują się z kontem.
 - **Moje słówka**: własna lista z kategoriami, import i eksport CSV, osobny trening.
 - **Aplikacja na telefon (PWA)**: na telefonie wybierz „Dodaj do ekranu głównego”. Działa bez internetu.
 - Tryb jasny i ciemny, kopia zapasowa postępu (plik JSON).
@@ -39,6 +43,8 @@ js/core.js            sprawdzanie odpowiedzi, zapis stanu, powtórki (SRS), mowa
 js/sync.js            konta i synchronizacja (Firebase), scalanie postępu z kilku urządzeń
 js/lesson.js          generowanie ćwiczeń i przebieg lekcji
 js/app.js             ekrany: Nauka, Powtórki, Słówka, Profil
+js/categories.js      TREŚĆ kategorii obrazkowych (słowo, tłumaczenie, emoji)
+js/pictures.js        ekran Kategorie: kafelki, nauka i trening z obrazkami
 sw.js                 service worker (tryb offline)
 manifest.webmanifest  instalacja jako aplikacja
 firestore.rules       reguły bezpieczeństwa bazy danych (do wklejenia w Firebase)

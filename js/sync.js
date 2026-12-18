@@ -37,8 +37,8 @@ function mergeStates(a, b) {
   const base = defaultState();
   const newer = (a.updatedAt || 0) >= (b.updatedAt || 0) ? a : b;
   // wyzerowanie po stronie, która jest „świeższa” od ostatniej zmiany drugiej
-  if ((a.resetAt || 0) > (b.updatedAt || 0)) b = { ...b, daily: {}, lessons: {}, items: {}, xp: 0, answers: { right: 0, wrong: 0 }, streak: {} };
-  else if ((b.resetAt || 0) > (a.updatedAt || 0)) a = { ...a, daily: {}, lessons: {}, items: {}, xp: 0, answers: { right: 0, wrong: 0 }, streak: {} };
+  if ((a.resetAt || 0) > (b.updatedAt || 0)) b = { ...b, daily: {}, lessons: {}, items: {}, xp: 0, answers: { right: 0, wrong: 0 }, streak: {}, categories: {} };
+  else if ((b.resetAt || 0) > (a.updatedAt || 0)) a = { ...a, daily: {}, lessons: {}, items: {}, xp: 0, answers: { right: 0, wrong: 0 }, streak: {}, categories: {} };
 
   const out = { ...base, ...newer, settings: { ...base.settings, ...(newer.settings || {}) } };
 
@@ -82,6 +82,13 @@ function mergeStates(a, b) {
   }
   out.myWords = [...words.values()];
   out.deletedWords = deleted;
+
+  const cats = { ...(a.categories || {}) };
+  for (const [id, r] of Object.entries(b.categories || {})) {
+    const l = cats[id];
+    cats[id] = l ? { best: Math.max(l.best || 0, r.best || 0), plays: Math.max(l.plays || 0, r.plays || 0), learned: !!(l.learned || r.learned) } : r;
+  }
+  out.categories = cats;
 
   out.migratedClassic = !!(a.migratedClassic || b.migratedClassic);
   out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);

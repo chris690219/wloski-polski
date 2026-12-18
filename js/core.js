@@ -67,8 +67,12 @@ function normLoose(s) {
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/'/g, '');
 }
-const ARTICLE_RE = /^(il|lo|la|i|gli|le|un|uno|una|l'|un')\s*/;
+// Rodzajnik to osobne słowo („il pane”) albo „l'” / „un'” przed samogłoską („l'acqua”).
+// Musi kończyć się spacją lub apostrofem – inaczej „leone” traciłoby „le”.
+const ARTICLE_RE = /^(?:(?:il|lo|la|i|gli|le|un|uno|una)\s+|(?:l|un)'\s*)/;
 const stripArticle = s => s.replace(ARTICLE_RE, '');
+/** Jak normLoose, ale z zachowaniem apostrofów (potrzebne do rozpoznania „l'”). */
+const normNoAccents = s => normStrict(s).replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 function levenshtein(a, b) {
   if (a === b) return 0;
@@ -108,9 +112,10 @@ function checkAnswer(input, targets, opt = {}) {
   }
   // 3. bez rodzajnika (tylko po włosku)
   if (opt.italian) {
+    const ua = normNoAccents(input);
     for (const t of all) {
-      const tl = normLoose(t);
-      if (ARTICLE_RE.test(tl) && stripArticle(tl) === stripArticle(ul)) {
+      const ta = normNoAccents(t);
+      if (ARTICLE_RE.test(ta) && stripArticle(ta) === stripArticle(ua)) {
         const accentsOk = stripArticle(normStrict(t)) === stripArticle(user);
         return { ok: true, matched: t, note: `Pamiętaj o rodzajniku${accentsOk ? '' : ' i akcentach'}: <b>${esc(t)}</b>` };
       }
@@ -155,6 +160,7 @@ function defaultState() {
     answers: { right: 0, wrong: 0 },
     settings: { goal: 20, sound: true, autoplay: true, rate: 0.9, unlockAll: false, theme: 'auto', speak: true, unlockGranted: false },
     migratedClassic: false,
+    categories: {},                  // { kategoria: { best: 0..100, plays, learned } }
     deletedWords: [],                // id usuniętych własnych słów (dla synchronizacji)
     updatedAt: 0,                    // ms – ostatnia zmiana stanu
     resetAt: 0,                      // ms – ostatnie wyzerowanie / wczytanie kopii
